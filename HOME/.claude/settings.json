@@ -805,7 +805,6 @@
     "mina": "off",
     "general:model-selector": "off",
     "obsidian-cli": "off",
-    "rwl-a-plan": "off",
     "marquee:slides-reveal": "off",
     "general:codex": "off",
     "general:tatari-repos": "off",
@@ -819,7 +818,6 @@
     "xray": "off",
     "gha-versions": "off",
     "general:convergent-review": "off",
-    "spec-review": "off",
     "keyby": "off",
     "understand-anything:understand": "off",
     "understand-anything:understand-explain": "off",
@@ -829,11 +827,8 @@
     "gx": "off",
     "core": "off",
     "teach": "off",
-    "create-design-doc": "off",
-    "how-to-execute-a-plan": "off",
     "architect": "off",
-    "staff-engineer": "off",
-    "review-panel": "off"
+    "staff-engineer": "off"
   },
   "hooks": {
     "PreToolUse": [
