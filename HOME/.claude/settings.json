@@ -1057,6 +1057,10 @@
     "type": "command",
     "command": "~/.claude/statusline.sh"
   },
+  "subagentStatusLine": {
+    "type": "command",
+    "command": "~/.claude/bin/subagent-status"
+  },
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": false,
     "rust-analyzer-lsp@claude-plugins-official": true,

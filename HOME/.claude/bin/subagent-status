@@ -1,0 +1,28 @@
+#!/bin/bash
+# subagent-status: subagentStatusLine command. Claude Code pipes the agent
+# panel's rows as JSON on stdin ({columns, tasks:[{id, agentType, model, label,
+# description, ...}]}); this prints one {"id","content"} JSON line per task and
+# the panel shows `content` as that row's text.
+#
+# WHY: the default row is `<agentType>  <live summary>` with no model, so you
+# cannot tell which model a phase-implementer is running on.
+#
+# ROW: `<agentType> [<model>]  <label>`. `label` is the live summary, falling
+# back to `description` (the harness fills that in before it reaches us). The
+# `claude-` prefix is stripped from the model. A task with no model or no
+# agentType drops that part. Content is cut to `columns` when it is a number.
+#
+# WIRING (settings.json, deprecated key, still honored in 2.1.332):
+#   "subagentStatusLine": {"type": "command", "command": "~/.claude/bin/subagent-status"}
+
+jq -c '
+  (.columns | if type == "number" then . else null end) as $cols
+  | (.tasks // [])[]
+  | ((.model // "") | sub("^claude-"; "")) as $model
+  | ((.agentType // .name // .type // "") | tostring) as $who
+  | ((.label // .description // "") | tostring | gsub("[\r\n]+"; " ")) as $text
+  | ([ $who, (if $model != "" then "[" + $model + "]" else empty end) ]
+     | map(select(. != "")) | join(" ")) as $head
+  | ($head + (if $head != "" and $text != "" then "  " else "" end) + $text) as $row
+  | {id: .id, content: (if $cols != null then $row[0:$cols] else $row end)}
+'
