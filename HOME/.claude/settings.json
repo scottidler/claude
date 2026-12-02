@@ -1083,7 +1083,8 @@
     "ttv-worktrees@tatari-skills": true,
     "readtime@tatari-skills": true,
     "plan@tatari-skills": true,
-    "llm@tatari-skills": true
+    "llm@tatari-skills": true,
+    "vale@agent-tools": true
   },
   "extraKnownMarketplaces": {
     "understand-anything": {
@@ -1109,6 +1110,12 @@
       "source": {
         "source": "github",
         "repo": "max-sixty/worktrunk"
+      }
+    },
+    "agent-tools": {
+      "source": {
+        "source": "directory",
+        "path": "/home/saidler/repos/vale-cli/agent-tools"
       }
     }
   },
@@ -1183,6 +1190,13 @@
     ]
   },
   "effortLevel": "high",
+  "pluginConfigs": {
+    "voice-guard@skills-dir": {
+      "options": {
+        "enforce": true
+      }
+    }
+  },
   "tui": "fullscreen",
   "autoMemoryEnabled": false,
   "autoDreamEnabled": true,
@@ -1228,11 +1242,36 @@
       "**routine under /tmp prefix**: no qualifiers found — repo has no tracked files or remotes"
     ]
   },
-  "pluginConfigs": {
-    "voice-guard@skills-dir": {
-      "options": {
-        "enforce": true
-      }
+  "modelSettings": {
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": 1000000
     }
   }
 }
