@@ -250,11 +250,17 @@ fi
 # Every PR or issue number is a markdown hyperlink to its URL. Linked forms and
 # bare URLs come out first, so "[PR #6](https://...)" and "#6 (https://...)" pass.
 PR_REF='(^|[^A-Za-z0-9&/_.#-])#[0-9]{1,5}([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9])(PRs?|pull request)[[:space:]]+[0-9]{1,5}([^A-Za-z0-9_-]|$)'
-unlinked=$(printf '%s\n' "$scanned" \
-  | sed -E 's/(#[0-9]{1,5}|[Pp][Rr]s?[[:space:]]+[0-9]{1,5})[[:space:]]*\(https?:\/\/[^)[:space:]]+\)//g; s/\[[^]]*\]\([^)]*\)//g; s/https?:\/\/[^[:space:])>]+//g')
-pr_line=$(printf '%s\n' "$unlinked" | grep -Ei "$PR_REF" | head -n1)
+strip_linked() {
+  sed -E 's/(#[0-9]{1,5}|[Pp][Rr]s?[[:space:]]+[0-9]{1,5})[[:space:]]*\(https?:\/\/[^)[:space:]]+\)//g; s/\[[^]]*\]\([^)]*\)//g; s/https?:\/\/[^[:space:])>]+//g'
+}
+# Judge each line stripped, but quote the ORIGINAL line: a stripped quote drops
+# the URL and reads as "no URL present" when the URL sat apart from the number.
+pr_line=""
+while IFS= read -r line; do
+  if printf '%s\n' "$line" | strip_linked | grep -Eiq "$PR_REF"; then pr_line="$line"; break; fi
+done <<< "$scanned"
 if [ -n "$pr_line" ]; then
-  block "PR or issue reference with no link: \"$(head_chars "$pr_line" 200)\". Every PR or issue number is a markdown hyperlink to its URL, for example [PR #6](https://github.com/<org>/<repo>/pull/6). Rewrite each bare reference and reply again."
+  block "PR or issue reference not linked: \"$(head_chars "$pr_line" 200)\". A URL elsewhere in the line does not count: the link must be [PR #6](https://github.com/<org>/<repo>/pull/6), or the URL must follow the number directly as #6 (https://...). Quoting an old message still needs the link form, and code spans are scanned too. Rewrite each bare reference and reply again."
 fi
 
 # ---- rule 2: offer-closer ------------------------------------------------

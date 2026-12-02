@@ -260,6 +260,8 @@ run block "bare #123" "$(stop_payload "$T_PARTIAL" "Merged #123 this morning.")"
 run block "bare PR 7" "$(stop_payload "$T_PARTIAL" "Waiting on PR 7 to merge.")"
 run allow "markdown-linked PR" "$(stop_payload "$T_PARTIAL" "Merged [PR #6](https://github.com/o/r/pull/6) today.")"
 run allow "number followed by its URL" "$(stop_payload "$T_PARTIAL" "Merged #6 (https://github.com/o/r/pull/6) today.")"
+run block "URL apart from the number" "$(stop_payload "$T_PARTIAL" "PR #18 is merged (event merged, https://github.com/o/r/pull/18).")"
+run block "bare number quoted in a code span" "$(stop_payload "$T_PARTIAL" 'Wrote `PR #18 is merged` earlier.')"
 run allow "number inside a URL" "$(stop_payload "$T_PARTIAL" "See https://github.com/o/r/pull/6#issuecomment-1 for detail.")"
 run allow "bare #123 inside a fenced block" "$(stop_payload "$T_PARTIAL" $'Output:\n```\nmerged #123\n```\nDone.')"
 
