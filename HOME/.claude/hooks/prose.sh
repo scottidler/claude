@@ -246,12 +246,19 @@ if [ -n "$utc_line" ]; then
   block "UTC time with no Pacific time on the same line: \"$(head_chars "$utc_line" 200)\". Write the instant in both zones, for example \"05:38 UTC (9:38 PM PST, previous day)\", with PST or PDT right for that date. If unsure, run TZ=America/Los_Angeles date -d '<instant>'. Fix it and reply again."
 fi
 
-# ---- rule 5: PR or issue number without a link ---------------------------
-# Every PR or issue number is a markdown hyperlink to its URL. Linked forms and
-# bare URLs come out first, so "[PR #6](https://...)" and "#6 (https://...)" pass.
+# ---- rule 5: PR or issue number without a visible URL ---------------------
+# Every PR or issue number carries its URL in plain sight, right after it:
+# "PR #6 (https://...)". A markdown link "[PR #6](https://...)" is REFUSED: the
+# Claude Code terminal renders only the link text, so the URL vanishes (Scott,
+# 2026-12-04, PR #884 given twice that way and the hook passed it).
+MD_PR_LINK='\[[^]]*(#[0-9]{1,5}|[Pp][Rr]s?[[:space:]]+[0-9]{1,5}|[Pp]ull request[[:space:]]+[0-9]{1,5})[^]]*\]\('
+md_line=$(printf '%s\n' "$scanned" | grep -E "$MD_PR_LINK" | head -n1)
+if [ -n "$md_line" ]; then
+  block "PR or issue number inside a markdown link: \"$(head_chars "$md_line" 200)\". The terminal shows only the link text, so the URL is hidden. Write the number with its URL visible right after it: PR #6 (https://github.com/<org>/<repo>/pull/6). Rewrite each one and reply again."
+fi
 PR_REF='(^|[^A-Za-z0-9&/_.#-])#[0-9]{1,5}([^A-Za-z0-9_-]|$)|(^|[^A-Za-z0-9])(PRs?|pull request)[[:space:]]+[0-9]{1,5}([^A-Za-z0-9_-]|$)'
 strip_linked() {
-  sed -E 's/(#[0-9]{1,5}|[Pp][Rr]s?[[:space:]]+[0-9]{1,5})[[:space:]]*\(https?:\/\/[^)[:space:]]+\)//g; s/\[[^]]*\]\([^)]*\)//g; s/https?:\/\/[^[:space:])>]+//g'
+  sed -E 's/(#[0-9]{1,5}|[Pp][Rr]s?[[:space:]]+[0-9]{1,5})[[:space:]]*\(https?:\/\/[^)[:space:]]+\)//g; s/https?:\/\/[^[:space:])>]+//g'
 }
 # Judge each line stripped, but quote the ORIGINAL line: a stripped quote drops
 # the URL and reads as "no URL present" when the URL sat apart from the number.
@@ -260,7 +267,7 @@ while IFS= read -r line; do
   if printf '%s\n' "$line" | strip_linked | grep -Eiq "$PR_REF"; then pr_line="$line"; break; fi
 done <<< "$scanned"
 if [ -n "$pr_line" ]; then
-  block "PR or issue reference not linked: \"$(head_chars "$pr_line" 200)\". A URL elsewhere in the line does not count: the link must be [PR #6](https://github.com/<org>/<repo>/pull/6), or the URL must follow the number directly as #6 (https://...). Quoting an old message still needs the link form, and code spans are scanned too. Rewrite each bare reference and reply again."
+  block "PR or issue reference not linked: \"$(head_chars "$pr_line" 200)\". A URL elsewhere in the line does not count: the URL must follow the number directly and stay visible, as PR #6 (https://github.com/<org>/<repo>/pull/6). Never a markdown link: the terminal hides its URL. Quoting an old message still needs the link form, and code spans are scanned too. Rewrite each bare reference and reply again."
 fi
 
 # ---- rule 2: offer-closer ------------------------------------------------
