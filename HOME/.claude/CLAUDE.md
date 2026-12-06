@@ -50,8 +50,8 @@ char devices or 0-byte stubs named `.bashrc .zshrc .profile .gitconfig .mcp.json
 .claude/` + git-internals `HEAD config hooks objects refs`. Namespace-local, NOT
 real; the disk is clean. Never narrate as repo noise, never `git add`/`rm` them;
 verify with a sandbox-OFF `git status`. Trackers:
-#25603 (https://github.com/anthropics/claude-code/issues/25603),
-#29316 (https://github.com/anthropics/claude-code/issues/29316).
+[#25603](https://github.com/anthropics/claude-code/issues/25603),
+[#29316](https://github.com/anthropics/claude-code/issues/29316).
 
 - A command that fails with `Operation not permitted` or `Read-only file system` is retried unsandboxed once, silently; the failure is never narrated or diagnosed as a system problem.
 - Never set `dangerouslyDisableSandbox` on a command whose head is in `sandbox.excludedCommands`.

@@ -6,8 +6,7 @@ load: always
 # Pull Requests: always carry the URL
 
 - NEVER mention a PR -- or a `#<number>` referring to one -- in any output to Scott without the full clickable URL right there next to it. Every single time.
-- The URL travels WITH the reference, VISIBLE, right after the number: `PR #37 (https://github.com/<org>/<repo>/pull/37)`. Not "available on request", not buried elsewhere in the message: `PR #37 is merged (event merged, https://...)` is blocked by `prose.sh`.
-- NEVER a markdown link like `[PR #37](https://...)` or `[#37](https://...)`. The Claude Code terminal renders only the link text, so the URL disappears and Scott is left with a bare number (2026-12-04, PR #884, twice). `prose.sh` blocks it. Quoting an old message or a code span needs the visible form too.
+- The URL travels WITH the reference, not "available on request" and not buried elsewhere in the message. Write `[PR #37](https://github.com/<org>/<repo>/pull/37)`. The bare form `PR #37 (https://...)` passes only when the URL follows the number directly: `PR #37 is merged (event merged, https://...)` is blocked by `prose.sh`. Quoting an old message or a code span needs the link form too.
 - Applies to prose, status updates, reports, tables, commit/branch summaries -- anywhere a PR is named. A bare `#number` with no link is the exact annoyance this rule exists to kill.
 - Same courtesy for issues: a `#<number>` that is an issue gets its issue URL.
 - Rationale: a bare number forces Scott to go hunt the link. He has said this is "so fucking annoying." Don't make him ask.
