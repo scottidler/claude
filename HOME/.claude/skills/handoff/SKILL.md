@@ -40,7 +40,9 @@ You are the receiver. Your job is to **do the work**, not to describe its state.
 
 ## Write mode
 
-Write a handoff so a fresh agent can continue. Save it to **`docs/handoff/<slug>.md`** in the repo being worked, committed with the work.
+Write a handoff so a fresh agent can continue. Save it to **`docs/handoff/<slug>.md`** in the repo being worked, and stop there.
+
+- **Writing the file is the whole job. Never `git commit` it, never create or switch a branch for it, never push.** It gets committed when Scott commits the work it describes, or when he asks. A handoff with no work beside it stays an uncommitted file. Scar tissue: 2026-12-06, a session cut a new branch in `tatari-tv/marquee` and committed a handoff alone on it, unasked.
 
 - **`<slug>` names the work, never the branch.** 3-5 of the most significant words describing what is being handed off, lowercase, hyphenated, no dates: `borg-auth-and-subprocess-fixes.md`, `ingest-queue-status.md`. Never `main.md`, `master.md`, or any other bare branch name, even when the branch is descriptive.
 - **The first line under the title is `Branch: <branch>`**, where `<branch>` is `git rev-parse --abbrev-ref HEAD`. `handoff-guard.sh` greps `docs/handoff/*.md` for that exact line to point the next session on the same branch at the doc, so it must be present, on its own line, unformatted.
