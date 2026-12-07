@@ -18,6 +18,12 @@
       "prompt": "dig up everything on Okta's device authorization grant flow for headless CLIs, gotchas, token refresh, what other companies do. thinking about it for a new tatari cli",
       "expected_output": "Docs lane hits Okta developer docs (device grant, refresh tokens, limits); GitHub lane finds CLIs implementing it; blogs/HN/reddit for gotchas; clyde/oracle surface marquee CLI's existing --device login; report cites each claim and flags conflicts between vendor docs and practitioner reports.",
       "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "/scour internal what have we decided about moving Persona off Workday onto Okta as the source of truth",
+      "expected_output": "Lens internal: preflight runs internal-auth and atlassianUserInfo; dispatches drive, gmail, slack, jira, confluence, marquee (plus artifacts), oracle, clyde (90d cutoff), hindsight; no web/hn/reddit/blogs/docs/github/youtube lanes; report has 'What you already have' and 'What Tatari already has', names roles not people, cites permalinks/keys/Drive links, coverage line shows lens internal; any publish offer is marquee only.",
+      "files": []
     }
   ]
 }

@@ -11,6 +11,7 @@ Never returns partial or paywalled text as if it were the page.
   scour_src.py reddit-available            exit 0 only if Reddit credentials are in the env
   scour_src.py reddit-search <query> [--sub S]
   scour_src.py reddit-thread <post_id>
+  scour_src.py internal-auth               check gws, slack, marquee logins; exit 0 only if all pass
 
 Reddit needs REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET (app-only OAuth). Without them
 every reddit-* command fails; unauthenticated Reddit is blocked.
@@ -19,6 +20,7 @@ import argparse
 import base64
 import json
 import os
+import subprocess
 import sys
 import time
 import urllib.error
@@ -197,6 +199,40 @@ def reddit_thread(post_id):
     return {"ok": True, "source": "reddit-thread", "thread": reddit_get(f"/comments/{post_id}", {"limit": 50, "depth": 4})}
 
 
+# Absolute paths: /usr/bin/slack is the Slack desktop app, which exits 0 on `whoami`.
+CARGO_BIN = os.path.expanduser("~/.cargo/bin")
+INTERNAL_AUTH_CHECKS = {
+    "drive+gmail": [f"{CARGO_BIN}/gws", "drive", "about", "get", "--params", '{"fields":"user(emailAddress)"}'],
+    "slack": [f"{CARGO_BIN}/slack", "whoami"],
+    "marquee": [f"{CARGO_BIN}/marquee", "token"],
+}
+AUTH_TIMEOUT = 30
+
+
+def run_auth_check(command):
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, timeout=AUTH_TIMEOUT, stdin=subprocess.DEVNULL)
+    except FileNotFoundError:
+        return f"{command[0]}: not installed"
+    except subprocess.TimeoutExpired:
+        return f"{command[0]}: no answer in {AUTH_TIMEOUT}s"
+    if done.returncode != 0:
+        detail = (done.stderr.strip() or done.stdout.strip()).splitlines()
+        return f"{command[0]}: exit {done.returncode}: {detail[-1] if detail else 'no output'}"
+    return None
+
+
+def internal_auth():
+    failures = {}
+    for lane, command in INTERNAL_AUTH_CHECKS.items():
+        error = run_auth_check(command)
+        if error:
+            failures[lane] = error
+    if failures:
+        raise SourceError("internal-auth: some lanes cannot run", [f"{lane}: {error}" for lane, error in failures.items()])
+    return {"ok": True, "source": "internal-auth", "lanes": list(INTERNAL_AUTH_CHECKS)}
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -211,6 +247,7 @@ def build_parser():
     rs.add_argument("query")
     rs.add_argument("--sub")
     sub.add_parser("reddit-thread").add_argument("post_id")
+    sub.add_parser("internal-auth")
     return parser
 
 
@@ -224,6 +261,8 @@ def run(args):
     if args.command == "reddit-available":
         reddit_token()
         return {"ok": True, "source": "reddit-available"}
+    if args.command == "internal-auth":
+        return internal_auth()
     if args.command == "reddit-search":
         return reddit_search(args.query, args.sub)
     return reddit_thread(args.post_id)
