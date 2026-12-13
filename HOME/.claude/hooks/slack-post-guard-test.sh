@@ -288,6 +288,11 @@ check deny 'a follow-up body that opens with testing' \
 reset_ledger
 check allow 'the same test text into #clipboard' \
   "$(mcp_payload mcp__slack__chat_post_message '{"channel":"C0ANJQAJC7N","text":"**MCP write test**"}' /nonexistent)"
+# slack-cli v0.19.1 opens a DM from a user id, so his own U id is his own DM.
+reset_ledger
+runb allow 'slack write U01G15A5EG6 test' "$TX_NONE"
+reset_ledger
+runb deny 'slack write U02020W2872 test' "$TX_NONE"
 reset_ledger
 check allow 'the word test on the SECOND line is not a test post' \
   "$(mcp_payload mcp__slack__chat_post_message \

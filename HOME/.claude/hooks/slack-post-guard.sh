@@ -44,7 +44,7 @@
 # one is an unasked post, a duplicate, or a test post.
 #
 # THE EXEMPT PAIR is `#clipboard` (C0ANJQAJC7N) and Scott's own DM
-# (D01G4Q7AWLV), hardcoded as literals rather than resolved. `#clipboard` is a
+# (D01G4Q7AWLV, or his user id U01G15A5EG6), hardcoded as literals rather than resolved. `#clipboard` is a
 # private channel Scott is the only member of and does not appear in the
 # cache's 823 channels at all, so no resolution could find it. Being literals
 # is also what lets them stay allowed when the cache or the transcript is
@@ -109,6 +109,7 @@ esac
 
 EXEMPT_CLIPBOARD="C0ANJQAJC7N"
 EXEMPT_DM="D01G4Q7AWLV"
+EXEMPT_USER="U01G15A5EG6"
 IDS="$HOME/.cache/slack/ids.json"
 LEDGER="$HOME/.cache/slack/sent-ledger"
 ENTRY_TTL=3600
@@ -340,10 +341,11 @@ resolve_names() {
 # Scott's own DM and #clipboard, in every spelling the corpus uses. The ids are
 # literals so the pair needs no cache and no prompt; the handles are here
 # because `slack write '@scott.idler' --at ... ` is how he actually addresses
-# his own DM, and the guard denied it.
+# his own DM, and the guard denied it. His user id is here because slack-cli
+# v0.19.1 takes a `U…` target and opens the DM with it.
 is_exempt_spelling() {
   case "$1" in
-    "$EXEMPT_CLIPBOARD"|"$EXEMPT_DM") return 0 ;;
+    "$EXEMPT_CLIPBOARD"|"$EXEMPT_DM"|"$EXEMPT_USER"|"@$EXEMPT_USER") return 0 ;;
     clipboard|\#clipboard) return 0 ;;
     scott.idler|@scott.idler|scott|@scott|escote|@escote) return 0 ;;
   esac
