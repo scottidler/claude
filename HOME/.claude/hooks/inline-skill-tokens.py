@@ -7,7 +7,7 @@ expansion runs BEFORE any prompt hook, so a `/name` typed mid-sentence is
 plain text that invokes nothing. No mechanism in 2.1.274 makes it fire the
 skill on the current turn (measured: `$.command.run` is refused from
 `prompt.submit`, there is no `$.skill.*` API). This hook is mechanism A from
-the design doc: it cannot fire the skill, so it names the token to the model
+the planning doc: it cannot fire the skill, so it names the token to the model
 as context and lets the model decide.
 
 It composes the two prior phases and adds no scoring of its own:
@@ -17,7 +17,7 @@ It composes the two prior phases and adds no scoring of its own:
 It reads the prompt and writes `additionalContext`. It cannot deny, and it
 cannot alter what the user typed.
 
-Design doc: docs/design/2026-09-17-dm-resolution-and-pipeline-glue.md
+Planning doc: docs/design/2026-09-17-dm-resolution-and-pipeline-glue.md
 (Part 2 (E7), Phase 7). Evidence: the same doc's `-phase0/evidence.md`, 0b.
 """
 
@@ -78,7 +78,7 @@ def instruction(tokens: list[str]) -> str:
 
     The instruction is also conditional, never a flat "invoke Skill(name)".
     34% of matched tokens are discussion rather than invocation and no lexical
-    rule separates the two (the design doc rejects a lexical suppressor as
+    rule separates the two (the planning doc rejects a lexical suppressor as
     Alternative 6), so the only thing that CAN separate them is the model
     reading the prompt it was given. That needs room to decline, which is what
     the second branch below is, and Phase 7's two discussion criteria test it.

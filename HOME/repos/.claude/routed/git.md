@@ -18,12 +18,12 @@ load:
 
 ## Tags
 
-- NEVER delete a git tag, locally or on remote. No exceptions. Even if a design doc says to delete a tag, DO NOT do it.
+- NEVER delete a git tag, locally or on remote. No exceptions. Even if a planning doc says to delete a tag, DO NOT do it.
 - NEVER run `git tag -d`, `git push --delete` for tags, or use any MCP tool to delete tags (e.g., `delete_tag`).
 - If a tag needs to be moved or recreated, ask the user explicitly and let them do it.
 - ALWAYS use annotated tags (`git tag -a -m "message"`), NEVER lightweight tags (`git tag`). No exceptions.
 - ONLY create tags on `main` or `master`. NEVER tag dev, feature, or any other branch. No exceptions.
-- NEVER introduce a per-crate or multi-scheme tag strategy (e.g. `taskstore-v0.3.0` + `taskstore-traits-v0.1.0`). Always use a single flat `v*` tag for the whole repo/workspace. If a design doc says otherwise, ASK the user before creating any tags.
+- NEVER introduce a per-crate or multi-scheme tag strategy (e.g. `taskstore-v0.3.0` + `taskstore-traits-v0.1.0`). Always use a single flat `v*` tag for the whole repo/workspace. If a planning doc says otherwise, ASK the user before creating any tags.
 
 ## Branch names: no slash, mechanically enforced
 

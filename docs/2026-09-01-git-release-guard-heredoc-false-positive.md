@@ -95,7 +95,7 @@ Also worth a case for the inverse, so the fix does not open a hole: a real
 
 ## What triggered this
 
-Committing design-doc work in `otto-rs/otto` on 2026-09-01. The commit that had
+Committing planning-doc work in `otto-rs/otto` on 2026-09-01. The commit that had
 to be retried is `b428680`. Nothing was lost; the workaround (`-F <file>`) is
 reliable and does not route around any gate, since the guard's other checks all
 still ran on the real command.

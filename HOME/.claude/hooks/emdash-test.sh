@@ -4,7 +4,7 @@
 # Feeds synthetic PreToolUse payloads through the hook and asserts deny/allow
 # for every scanned surface: Write/Edit/MultiEdit/NotebookEdit content, the
 # Bash outward stages (git commit, gh pr, gh issue) including heredoc bodies,
-# and MCP post bodies at any depth. Also pins the two things the design doc is
+# and MCP post bodies at any depth. Also pins the two things the planning doc is
 # explicit about: the escape text exempts nothing, and the path allowlist
 # (tests/fixtures/, *.golden) is the only carve-out.
 #

@@ -40,7 +40,7 @@
 #               still runs or reads (slack-deliver failed 203/EXEC for weeks).
 #
 # GH-WRITE PARSES THE METHOD ITSELF and does not use `flag_value`. Two reasons,
-# both measured, both in the design doc: `flag_value` cannot see the attached
+# both measured, both in the planning doc: `flag_value` cannot see the attached
 # form (`-XDELETE` returns empty), and it returns its FIRST match while `gh`
 # honours the LAST, so `-X GET -X DELETE` reads as GET and executes as DELETE.
 # Teaching `flag_value` the attached form flips two shipped guards from allow to

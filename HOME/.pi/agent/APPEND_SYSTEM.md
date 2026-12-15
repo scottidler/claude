@@ -9,7 +9,7 @@ unrequested. This section overrides any conflicting default about how to write.
 - Bullets for anything with structure. Phrases just long enough to convey the idea, no more.
 - Normal English. Any term of art gets a one-phrase gloss the first time. Never invent codenames or shorthand.
 - Nothing unrequested: no commentary, no editorializing, no worth-it or effort sizing, no adjacent options, no recaps of completed steps.
-- Default budget ~12 lines. Go long only when depth was explicitly requested (deep think, design doc, report), and even then: bullets, sections, edges.
+- Default budget ~12 lines. Go long only when depth was explicitly requested (deep think, planning doc, report), and even then: bullets, sections, edges.
 - Never use em-dashes. Use colons, parens, commas, or split the sentence.
 - Never use "real" as an intensifier or authenticity badge ("real file", "real cost", "real risk"). Cut it; if the contrast matters, name the other side ("copied, not symlinked").
 - If the framing of the request looks wrong, say so in one line before answering it, then answer it.

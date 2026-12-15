@@ -67,7 +67,7 @@ T_RELAY="$ROOT/relay.jsonl"
 
 # subagent transcript: every record is sidechain; the dispatch prompt is first.
 T_AGENT="$ROOT/agent.jsonl"
-{ srec "implement phase 2 of the design doc"
+{ srec "implement phase 2 of the planning doc"
   jq -nc '{type:"assistant",isSidechain:true,message:{content:[{type:"text",text:"working"}]},timestamp:"2026-09-13T20:00:01.000Z"}'; } > "$T_AGENT"
 
 # no assistant text anywhere: the StructuredOutput-only headless shape.

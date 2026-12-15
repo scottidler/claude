@@ -23,7 +23,7 @@
 # TWO FIRES.
 #
 # Fire 1, the prompt asks to resume from a handoff. NOT the bare glob
-# `*handoff*.md`: the design doc that specified this hook is itself named
+# `*handoff*.md`: the planning doc that specified this hook is itself named
 # `2026-09-18-handoff-and-waiting-discipline.md`, so a naive predicate injects
 # "invoke the handoff skill in resume mode" into any prompt that reviews it.
 # Two things keep that out. A path under a `docs/design/` or `docs/plan/` directory is a design
@@ -106,7 +106,7 @@ if [ -n "$PROMPT" ]; then
   esac
   if [ "$bail" -eq 0 ]; then
     # A path-shaped token ending in .md whose basename carries `handoff`, with
-    # any `docs/design/...` or `docs/plan/...` path excluded: design docs live
+    # any `docs/design/...` or `docs/plan/...` path excluded: planning docs live
     # there and match the basename test.
     fire1_path=$(printf '%s' "$PROMPT" \
       | grep -oiP '(?<![\w/.-])[\w./-]*handoff[\w./-]*\.md\b' \

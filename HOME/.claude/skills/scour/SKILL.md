@@ -31,7 +31,7 @@ The lens picks the lane set: `external` runs the external and memory lanes, `int
 | docs | external | 1-2 (only if an entity is involved; 2 for big products: docs + changelog/pricing/status) | ground truth from the vendor |
 | github | external | 1 | repos, issues, discussions: where the bugs and workarounds live |
 | youtube | external | 1 | talks, demos, conference content (with transcripts) |
-| drive | internal | 1 | Google Docs, Slides, Sheets: design docs, decks, meeting notes, plans |
+| drive | internal | 1 | Google Docs, Slides, Sheets: planning docs, decks, meeting notes, plans |
 | gmail | internal | 1 | Scott's email: vendor threads, announcements, meeting-notes mail |
 | slack | internal | 1-2 (2 for broad topics: split by channel group or by era) | where Tatari actually discusses and decides things |
 | jira | internal | 1 | tickets: what was planned, done, or dropped, and by whom |

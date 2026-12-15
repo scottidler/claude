@@ -1,7 +1,7 @@
 """Skill name resolution: does a matched `/token` name a skill that would
 actually resolve?
 
-Four rules, from the design doc's Phase 6:
+Four rules, from the planning doc's Phase 6:
 
 1. Enumerate live skills: personal skills under `~/.claude/skills` (bare
    names) plus every enabled plugin's skills (namespaced `plugin:skill`,
@@ -16,7 +16,7 @@ Four rules, from the design doc's Phase 6:
    ONLY in its `plugin:name` form (see rule 1), so a bare token can never
    equal it; there is no separate alias to strip.
 4. Enforce the generic-word deny list: the 17 short installed names the
-   design doc names verbatim, because raw inline counts show them firing
+   planning doc names verbatim, because raw inline counts show them firing
    on ordinary prose (`otto` 551, `config` 322, ...), not on an invocation.
 
 Not wired to anything. Phase 7 imports `resolve`/`resolvable_skills` into
@@ -35,7 +35,7 @@ PERSONAL_SKILLS_DIR = Path.home() / ".claude" / "skills"
 SETTINGS_PATH = Path.home() / ".claude" / "settings.json"
 INSTALLED_PLUGINS_PATH = Path.home() / ".claude" / "plugins" / "installed_plugins.json"
 
-# The 45-installed-names-of-8-chars-or-fewer set the design doc names
+# The 45-installed-names-of-8-chars-or-fewer set the planning doc names
 # verbatim (Part 2, "Name resolution drops what must not match").
 GENERIC_DENY = frozenset(
     {

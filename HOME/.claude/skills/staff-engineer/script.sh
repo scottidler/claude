@@ -25,7 +25,7 @@ set -euo pipefail
 #      to the end looks IDENTICAL to a healthy long-running job. The orchestrator
 #      would keep claiming "still waiting on the staff engineer" while the codex
 #      process had actually wedged, and nobody noticed until Scott had to ask.
-#      codex at model_reasoning_effort=high on a large design doc is exactly that
+#      codex at model_reasoning_effort=high on a large planning doc is exactly that
 #      kind of job, so it can NEVER hang forever: on overrun it is killed and the
 #      script exits 124. This cap is PER ATTEMPT. A caller wrapping this in its
 #      own `timeout` MUST allow more than MAX_ATTEMPTS * WALL_CLOCK. See TIMEOUT
@@ -175,7 +175,7 @@ echo "staff-engineer: codex review running -- pid $$ (follow: kill -0 \$(cat $PI
 # path, and retrying here would only delay that fallback.
 #
 # Only the TAIL of the trace plus the final message are inspected, never the
-# whole trace. codex echoes the ENTIRE design doc back into the trace, so
+# whole trace. codex echoes the ENTIRE planning doc back into the trace, so
 # grepping it wholesale would match a doc that merely discusses quotas, 503s, or
 # rate limits and misclassify a real failure. Errors land at the end.
 error_tail() {
@@ -203,11 +203,11 @@ preserve_trace() {
   fi
 }
 
-# The design doc is piped on stdin; codex appends it as a <stdin> block that the
+# The planning doc is piped on stdin; codex appends it as a <stdin> block that the
 # prompt refers to. -s read-only keeps the reviewer strictly non-mutating while
 # still allowing rg/git/find/read for empirical verification.
 # stdin redirection (not `cat |`) so `timeout` wraps codex directly and can kill
-# it on overrun; codex reads the design doc from stdin exactly as before.
+# it on overrun; codex reads the planning doc from stdin exactly as before.
 # NOTE: this function must NOT touch errexit. An earlier draft did `set +e ...
 # set -e; return $rc` internally, which re-armed errexit before returning, so a
 # non-zero return aborted the script at the call site and NOTHING after it ran.

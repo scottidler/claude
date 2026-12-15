@@ -1,6 +1,6 @@
 ---
 name: docs-panel
-description: Run the three installed doc-audit skills (readability, Vale, review-docs) on one markdown doc, get one concise ranked list, and get a fixed copy. Use for "docs panel", "audit and fix this doc", "run the doc skills on this". Dispatches the docs-review-panel agent. For architecture review of a design doc, use /plan:review.
+description: Run the three installed doc-audit skills (readability, Vale, review-docs) on one markdown doc, get one concise ranked list, and get a fixed copy. Use for "docs panel", "audit and fix this doc", "run the doc skills on this". Dispatches the docs-review-panel agent. For architecture review of a planning doc, use /plan:review.
 user-invocable: true
 allowed-tools: [Agent, Read, Bash]
 ---

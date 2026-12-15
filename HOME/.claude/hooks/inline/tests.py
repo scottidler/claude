@@ -28,7 +28,7 @@ def _slash_offset(context: str, token: str) -> int:
 
 
 class InversionTest(unittest.TestCase):
-    """The whole phase, per the design doc: a faithful `dSt` port scores
+    """The whole phase, per the planning doc: a faithful `dSt` port scores
     zero on every slash-prefixed survivor, because `dSt` disqualifies a
     match preceded by `/`. This matcher REQUIRES it instead. This test is
     the one written first, against the pre-inversion matcher, to prove it
@@ -47,7 +47,7 @@ class InversionTest(unittest.TestCase):
         self.assertTrue(matches(context, offset, token))
 
     def test_bare_bump_is_not_a_candidate(self) -> None:
-        # No leading slash at all: the design doc's bare-word case is out of
+        # No leading slash at all: the planning doc's bare-word case is out of
         # scope (parked for chunk F's WHOAMI vocabulary work), so this is
         # not something `matches` is ever asked about, only documented here
         # so the boundary of the phase is explicit.
@@ -72,7 +72,7 @@ class BoundaryTest(unittest.TestCase):
         self.assertTrue(matches(context, offset, token))
 
     def test_slash_after_opening_paren_is_suppressed_by_the_bracket_span(self) -> None:
-        # `_is_boundary` accepts an opening delimiter, per the design doc's
+        # `_is_boundary` accepts an opening delimiter, per the planning doc's
         # literal wording, but an opening paren ALSO always starts a
         # bracket span (matched or clipped-to-window), so this reads as
         # "inside a span" before the boundary check is ever reached. Same
@@ -160,7 +160,7 @@ class FixturesTest(unittest.TestCase):
     positives. Scored record-by-record at each record's own occurrence,
     never by re-scanning the window (435 of 2,004 records carry more than
     one `/token` in their window; a per-window reading gives different,
-    unreachable numbers -- see the design doc and the phase0 README)."""
+    unreachable numbers -- see the planning doc and the phase0 README)."""
 
     @classmethod
     def setUpClass(cls) -> None:

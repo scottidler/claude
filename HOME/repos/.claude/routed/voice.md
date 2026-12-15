@@ -1,7 +1,7 @@
 ---
 alwaysApply: true
 load:
-  prompt: ['\bslack\b|\bemail\b|confluence|\bjira\b|announce|draft|design doc|readme|\bPR\b|commit message']
+  prompt: ['\bslack\b|\bemail\b|confluence|\bjira\b|announce|draft|planning doc|readme|\bPR\b|commit message']
   tools:
     - { match: '^mcp__slack__(chat_(post_message|schedule_message|update)|conversations_add_message)$', gate: true }
     - { match: '^mcp__atlassian__(create|edit|update|add)', gate: true }
@@ -19,7 +19,7 @@ load:
 
 Any prose that leaves this machine under Scott's name goes out in his voice.
 
-**Before drafting, read `~/Claude/writing/VOICE.md` and match the genre's register.** A Slack one-liner, a design doc, and an eval each have their own register; VOICE.md encodes them. Do not substitute a memorized digest for reading the file.
+**Before drafting, read `~/Claude/writing/VOICE.md` and match the genre's register.** A Slack one-liner, a planning doc, and an eval each have their own register; VOICE.md encodes them. Do not substitute a memorized digest for reading the file.
 
 Triggers (non-exhaustive):
 
@@ -27,7 +27,7 @@ Triggers (non-exhaustive):
 - Email drafts and replies
 - Jira: summaries, descriptions, comments, acceptance criteria
 - Confluence pages and comments
-- Design docs, PRDs, one-pagers, tech specs, RFCs
+- Planning docs, PRDs, one-pagers, tech specs, RFCs
 - GitHub: PR titles, descriptions, comments, issues, READMEs, release notes
 - Marquee publishes (posts, decks) and clyde reports
 - Commit messages on shared (tatari-tv) repos

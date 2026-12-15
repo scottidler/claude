@@ -1,13 +1,13 @@
 ---
 name: architect
-description: Consult Gemini's Architect persona on a design doc. Supports two modes — Design Review (pre-implementation) and Implementation Audit (post-implementation). Gemini acts as a skeptical, read-only architectural reviewer with full codebase access.
+description: Consult Gemini's Architect persona on a planning doc. Supports two modes — Design Review (pre-implementation) and Implementation Audit (post-implementation). Gemini acts as a skeptical, read-only architectural reviewer with full codebase access.
 user-invocable: true
 allowed-tools: [Read, Bash, Glob, Grep, Write, Edit]
 ---
 
 # Architect Consultation
 
-Summon Gemini's Architect persona to review a design document. Two modes:
+Summon Gemini's Architect persona to review a planning doc. Two modes:
 - **Design Review**: Evaluate whether the design is sound before implementation begins
 - **Implementation Audit**: Judge whether the implementation actually delivered the spec
 
@@ -21,7 +21,7 @@ Summon Gemini's Architect persona to review a design document. Two modes:
 
 ## Trigger
 
-`/architect [path-to-design-doc] [--dirs path1,path2] [optional: focused question or area]`
+`/architect [path-to-planning-doc] [--dirs path1,path2] [optional: focused question or area]`
 
 Examples:
 - `/architect` — auto-detect doc and mode
@@ -39,7 +39,7 @@ The Architect persona is defined in `persona.md` colocated with this skill and i
 - Highly skeptical — empirically verifies claims against the codebase before opining
 - Humble — does not assume correctness of any syntax, structure, or claim without verification
 
-## Step 1: Resolve the Design Doc
+## Step 1: Resolve the Planning Doc
 
 **If a path was provided**, use it directly. Resolve relative paths from `$PWD`.
 
@@ -49,8 +49,8 @@ The Architect persona is defined in `persona.md` colocated with this skill and i
 find docs/plan docs/design -name "*.md" -printf "%T@ %p\n" 2>/dev/null | sort -rn | head -5 | awk '{print $2}'
 ```
 
-- For **Mode 2 context** (just ran `/how-to-execute-a-plan`): prefer docs containing "Implemented"
-- For **Mode 1 context** (just ran `/create-design-doc`): prefer the most recently modified doc
+- For **Mode 2 context** (just ran `/plan:build`): prefer docs containing "Implemented"
+- For **Mode 1 context** (just ran `/plan:create`): prefer the most recently modified doc
 - Tell the user which doc was found before proceeding
 
 ## Step 1.5: Resolve Workspace Directories
@@ -59,11 +59,11 @@ Gemini restricts file access to the current workspace by default and will refuse
 
 ### Sources to collect from
 
-1. **Doc root (auto)** — if the design doc is outside `$PWD`, include its repo root.
+1. **Doc root (auto)** — if the planning doc is outside `$PWD`, include its repo root.
 2. **`--dirs <comma-list>`** — explicit user-supplied dirs from the slash command. Parse these out of the trigger args before treating the remainder as the focus question.
-3. **Reference repos mentioned in the prompt or doc.** This is the common case — the user asks the Architect to compare against another repo, or the design doc cites a reference implementation. Scan:
+3. **Reference repos mentioned in the prompt or doc.** This is the common case — the user asks the Architect to compare against another repo, or the planning doc cites a reference implementation. Scan:
    - The user's focus question / follow-up prompt
-   - The design doc body (especially "Prior art / Reference / Modeled after" sections, and links to local paths)
+   - The planning doc body (especially "Prior art / Reference / Modeled after" sections, and links to local paths)
    - The conversation immediately before `/architect` was invoked
 
    Patterns to catch:
@@ -119,7 +119,7 @@ If no extra dirs were collected, `EXTRA_DIRS` will be empty — that is fine, pa
 
 ## Step 2: Detect Mode
 
-Read the design doc and determine the mode:
+Read the planning doc and determine the mode:
 
 **Mode 1 — Design Review**: Doc does NOT contain an "Implemented" status marker. The work has not been done yet. Evaluate whether the design is sound.
 
@@ -154,9 +154,9 @@ else
 fi
 ```
 
-This commit context will be embedded in the Gemini prompt alongside the design doc.
+This commit context will be embedded in the Gemini prompt alongside the planning doc.
 
-Note: If the user committed fixes or unrelated work after the implementation, the range will be slightly noisy — acceptable, the Architect should stay focused on what the design doc describes.
+Note: If the user committed fixes or unrelated work after the implementation, the range will be slightly noisy — acceptable, the Architect should stay focused on what the planning doc describes.
 
 ## Step 4: Call Gemini
 
@@ -191,7 +191,7 @@ The script accepts the prompt in two forms:
 ### Mode 1 — Design Review (default prompt):
 
 ```
-Review this design document as the Architect. Implementation has NOT started yet.
+Review this planning doc as the Architect. Implementation has NOT started yet.
 
 Identify:
 1. The top architectural risks and why they concern you
@@ -206,7 +206,7 @@ Do not praise without cause.
 ### Mode 1 — Design Review (focused prompt):
 
 ```
-Review this design document as the Architect, focusing specifically on: <user-provided focus>.
+Review this planning doc as the Architect, focusing specifically on: <user-provided focus>.
 
 Be specific. Reference exact sections and claims. Verify before asserting.
 ```
@@ -214,7 +214,7 @@ Be specific. Reference exact sections and claims. Verify before asserting.
 ### Mode 2 — Implementation Audit (default prompt):
 
 ```
-Review this design document as the Architect. The implementation is COMPLETE.
+Review this planning doc as the Architect. The implementation is COMPLETE.
 
 Here is the commit log and diff summary since the last release tag:
 
@@ -222,7 +222,7 @@ Here is the commit log and diff summary since the last release tag:
 
 Your job is to audit whether the implementation actually delivered what the design specified.
 
-**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section of the design doc phase by phase, bullet by bullet. For every bullet point, verify it was actually implemented by reading the code. A bullet that says "add X to Y" means read Y and confirm X is there. Do not assume a bullet was done because related work was done. Cross-crate wiring steps, config loading hooks, daemon integration points, and IPC registrations are the most commonly skipped — check these explicitly.
+**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section of the planning doc phase by phase, bullet by bullet. For every bullet point, verify it was actually implemented by reading the code. A bullet that says "add X to Y" means read Y and confirm X is there. Do not assume a bullet was done because related work was done. Cross-crate wiring steps, config loading hooks, daemon integration points, and IPC registrations are the most commonly skipped — check these explicitly.
 
 Identify:
 1. **Completeness gaps** — every bullet in the Implementation Plan that was not implemented or was only partially implemented. This is the primary finding. Name the exact bullet and the file/function where the implementation is missing.
@@ -230,7 +230,7 @@ Identify:
 3. Implementation decisions that deviate from the spec — intentional or not
 4. Code patterns that contradict the design's stated approach
 5. Anything skipped, quietly deferred, or changed without acknowledgment
-6. **Behavioral regressions — a first-class finding, not a sub-case of deviation.** For every commit that changes runtime behavior, ask what a user could observe that changed against the PREVIOUS release: an input, command, config, or ottofile that was accepted or produced result A before, and now errors, hangs, or produces result B. Two failure shapes to hunt specifically: (a) a commit message that claims to fix a CLASS ("every X", "all Y forms", "handles Z") but fixes one instance — name the cases in the class still broken; (b) a change that fixes one phase's target but is reached by another, unrelated code path the phase never touched (a converter that still emits what a new loader rejects, a default that another caller reads). The design doc's stated behavior changes are the ALLOWED set; anything a user could have relied on that changed and is NOT called out there is a regression. For each, emit a concrete differential probe on its own line, prefixed `PROBE:` — the exact command or input, what you believe the previous release did, and what the current tree does — so it can actually be run.
+6. **Behavioral regressions — a first-class finding, not a sub-case of deviation.** For every commit that changes runtime behavior, ask what a user could observe that changed against the PREVIOUS release: an input, command, config, or ottofile that was accepted or produced result A before, and now errors, hangs, or produces result B. Two failure shapes to hunt specifically: (a) a commit message that claims to fix a CLASS ("every X", "all Y forms", "handles Z") but fixes one instance — name the cases in the class still broken; (b) a change that fixes one phase's target but is reached by another, unrelated code path the phase never touched (a converter that still emits what a new loader rejects, a default that another caller reads). The planning doc's stated behavior changes are the ALLOWED set; anything a user could have relied on that changed and is NOT called out there is a regression. For each, emit a concrete differential probe on its own line, prefixed `PROBE:` — the exact command or input, what you believe the previous release did, and what the current tree does — so it can actually be run.
 
 Be specific. Reference exact design sections and cross-check against the actual commits and code.
 Do not praise without cause.
@@ -239,7 +239,7 @@ Do not praise without cause.
 ### Mode 2 — Implementation Audit (focused prompt):
 
 ```
-Review this design document as the Architect, focusing specifically on: <user-provided focus>.
+Review this planning doc as the Architect, focusing specifically on: <user-provided focus>.
 
 The implementation is COMPLETE. Commit context since last tag:
 
@@ -259,7 +259,7 @@ Display the response as:
 
 ## Step 4.5: For Mode 2 — Run the differential probes (Claude, not the Architect)
 
-The Architect is read-only and workspace-jailed: it reasons about behavior from the code, it never runs the binary. That is exactly the gap that lets a behavioral regression through a clean design-doc audit — the code matched the doc, but diverged from the previous release. You are not sandboxed, so you close it.
+The Architect is read-only and workspace-jailed: it reasons about behavior from the code, it never runs the binary. That is exactly the gap that lets a behavioral regression through a clean planning-doc audit — the code matched the doc, but diverged from the previous release. You are not sandboxed, so you close it.
 
 For every `PROBE:` the Architect emitted — and every behavior-changing commit in the range that it did NOT probe — actually run it both ways:
 
@@ -267,7 +267,7 @@ For every `PROBE:` the Architect emitted — and every behavior-changing commit 
 - Get the previous-release binary: the installed one is usually it (`which <tool>`, confirm with `<tool> --version` against `$PREV_TAG`); otherwise `git worktree add <tmp> $PREV_TAG` and build there. Never compare the new tree against itself.
 - Run the probe against both binaries and capture both outputs verbatim.
 
-Report under `[CLAUDE]`: a difference the design doc does not call out is a confirmed regression — show the command and both outputs. A probe that behaves identically is a cleared suspicion, worth one line. This step, not the reading, is what catches the class: in the 2026-09-03 audit of otto PR #3, three of four regressions were invisible to every read-only reviewer and fell out of the first old-vs-new run. Running a read-only probe is verification, not fixing — it does not violate the "do not act on findings" rule below.
+Report under `[CLAUDE]`: a difference the planning doc does not call out is a confirmed regression — show the command and both outputs. A probe that behaves identically is a cleared suspicion, worth one line. This step, not the reading, is what catches the class: in the 2026-09-03 audit of otto PR #3, three of four regressions were invisible to every read-only reviewer and fell out of the first old-vs-new run. Running a read-only probe is verification, not fixing — it does not violate the "do not act on findings" rule below.
 
 ## Step 5: Claude's Response
 
@@ -352,20 +352,20 @@ Next actions (if any):
 - <action 1>
 ```
 
-Ask the user if they want to append this summary to the design doc's Open Questions section. If yes, use the Edit tool to append it.
+Ask the user if they want to append this summary to the planning doc's Open Questions section. If yes, use the Edit tool to append it.
 
 ## Error Handling
 
 - If `gemini` is not found: `gemini` must be installed via `npm install -g @google/gemini-cli`
 - If the doc path doesn't exist: stop and ask the user for the correct path
-- If no design doc found in `docs/plan/` or `docs/design/`: ask the user to provide the path explicitly
+- If no planning doc found in `docs/plan/` or `docs/design/`: ask the user to provide the path explicitly
 - If Gemini returns an empty or error response: show the raw output and ask the user how to proceed
 - Never fabricate an Architect response — only display what Gemini actually returns
 
 ## What Claude Should NOT Do During This Skill
 
 - **Do not construct a `gemini` command directly — always use `~/.claude/skills/architect/script.sh`.** This is the most common failure mode. If a prompt is too long to inline as a string, write it to `${TMPDIR:-/tmp}/architect-prompt*.txt` (never bare `/tmp`, which the sandbox mounts read-only) and pass the file path as arg 2 — the script reads it. There is no situation where bypassing the script is correct. If you find yourself typing `gemini -p ...` in a Bash call, stop.
-- Do not modify the design doc unless explicitly asked after the consultation
+- Do not modify the planning doc unless explicitly asked after the consultation
 - Do not resolve open questions on behalf of the Architect — surface them
 - Do not pretend to be the Architect — keep Claude and Architect voices clearly separated
 - Do not start implementing, fixing, or acting on any finding — the consultation is advisory only; the user decides what happens next

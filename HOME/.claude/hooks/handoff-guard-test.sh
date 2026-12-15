@@ -19,7 +19,7 @@ HOOKS="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 HOOK="$HOOKS/handoff-guard.sh"
 # AC2's frozen corpus: 20 committed non-handoff controls, plus the extraction
 # of 85 human handoff-opener fires that the 2026-09-18 handoff-and-waiting
-# design doc's Phase 3 froze. It sat under docs/design/ until 2026-09-21, when
+# planning doc's Phase 3 froze. It sat under docs/design/ until 2026-09-21, when
 # docs/ became markdown-only; a live fixture belongs beside the test that reads
 # it, not beside the prose that cites it.
 CORPUS="$HOOKS/fixtures/handoff-guard"
@@ -70,7 +70,7 @@ fires1() { # fires1 <label> <prompt> <expected quoted path>
   got=$(ctx_of "$out")
   want=$(want_fire1 "$3")
   if [ "$got" != "$want" ]; then
-    bad "$label: emitted text differs from the design doc's copy"
+    bad "$label: emitted text differs from the planning doc's copy"
     return
   fi
   ok
@@ -84,10 +84,10 @@ fires1 'handoff in the basename'  'see my-handoff-notes.md'                     
 fires1 'capitalized basename'     'open HANDOFF.md'                                   'HANDOFF.md'
 
 echo "=== fire 1: the class this hook exists to NOT hit ==="
-# The design doc that specified this hook matches a bare *handoff*.md glob.
+# The planning doc that specified this hook matches a bare *handoff*.md glob.
 silent 'this doc, review request' 'review docs/design/2026-09-18-handoff-and-waiting-discipline.md'
 silent 'this doc, absolute'       'read /home/saidler/repos/scottidler/claude/docs/design/2026-09-18-handoff-and-waiting-discipline.md'
-silent 'design doc, edit request' 'fix the typo in docs/design/2026-09-18-handoff-and-waiting-discipline.md:142'
+silent 'planning doc, edit request' 'fix the typo in docs/design/2026-09-18-handoff-and-waiting-discipline.md:142'
 silent 'no .md extension'         'the handoff process needs work'
 silent 'handoff word alone'       'write me a handoff'
 
@@ -104,7 +104,7 @@ silent 'security opener'          'Review this change for security: docs/handoff
 silent 'analyze opener'           'Analyze the following: docs/handoff/x.md'
 
 echo "=== fire 1: multiple paths, first wins ==="
-fires1 'design doc then handoff'  'compare docs/design/2026-09-18-handoff-and-waiting-discipline.md with docs/handoff/f2.md' 'docs/handoff/f2.md'
+fires1 'planning doc then handoff'  'compare docs/design/2026-09-18-handoff-and-waiting-discipline.md with docs/handoff/f2.md' 'docs/handoff/f2.md'
 
 echo "=== fire 2: a handoff newer than HEAD ==="
 mkrepo() { # mkrepo <name> -> prints path
@@ -253,7 +253,7 @@ fi
 echo "=== AC2 left half: every frozen fire reproduces via the shipped predicate, set equality ==="
 # Each row is its own assertion: a predicate that starts selecting zero of them
 # fails 85 individual times, not one aggregate count that could pass at zero
-# (F1's AC2 lesson, design doc :274). The raw corpus prompts are not committed
+# (F1's AC2 lesson, planning doc :274). The raw corpus prompts are not committed
 # (extract.py never wrote them, only id + extracted trigger), so this replays
 # the one piece of each frozen record that IS committed and reproducible: the
 # trigger substring itself, fed back through the hook as its own prompt.

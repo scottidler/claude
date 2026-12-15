@@ -45,7 +45,7 @@ jq -n --arg tool "$needs_stdin" '{
     hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason: "\($tool) with stdin left OPEN will hang until the tool timeout: it reads stdin and appends it to the prompt. Add `< /dev/null` for no extra context, or `< <file>` to pass the file as the <stdin> block. For a design-doc review use the staff-engineer / architect scripts instead of calling the CLI directly."
+        permissionDecisionReason: "\($tool) with stdin left OPEN will hang until the tool timeout: it reads stdin and appends it to the prompt. Add `< /dev/null` for no extra context, or `< <file>` to pass the file as the <stdin> block. For a planning-doc review use the staff-engineer / architect scripts instead of calling the CLI directly."
     }
 }'
 exit 0

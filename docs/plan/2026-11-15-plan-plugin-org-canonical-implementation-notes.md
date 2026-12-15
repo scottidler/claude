@@ -1,6 +1,6 @@
 # Implementation notes: Make the org plan plugin canonical
 
-Design doc: `docs/plan/2026-11-15-plan-plugin-org-canonical.md`
+Planning doc: `docs/plan/2026-11-15-plan-plugin-org-canonical.md`
 
 ## Phase 0: Prove the switch in an isolated config dir
 

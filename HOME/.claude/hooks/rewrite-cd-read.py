@@ -530,7 +530,7 @@ def log(decision: str, detail: str, cmd: str, rewritten: str = "") -> None:
     A strip that rode along with a cd rewrite keeps that rewrite's decision and
     carries `strip-c` in `detail` instead, so one invocation stays one line and
     `rg -i strip-c` still finds every strip. This log is the ONLY place a strip
-    is observable: measured 2026-09-14 (design doc spike 0b), a rewrite's
+    is observable: measured 2026-09-14 (planning doc spike 0b), a rewrite's
     `permissionDecisionReason` never reaches the model.
     Best-effort and silent: a hook that failed on its own logging would block
     the command it exists to unblock, so every error here is swallowed.

@@ -1,4 +1,4 @@
-# Design Document: Make the org plan plugin canonical
+# Planning Doc: Make the org plan plugin canonical
 
 **Author:** Scott A. Idler
 **Date:** 2026-11-15

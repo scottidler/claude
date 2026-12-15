@@ -415,7 +415,7 @@ Rules:
 
 ## Development Process
 
-- Create a design doc first (`/create-design-doc`) then execute via `/how-to-execute-a-plan` - don't jump straight to code for non-trivial features
+- Create a planning doc first (`/plan:create`) then execute via `/plan:build` - don't jump straight to code for non-trivial features
 - Prototype before wrapping - try running bare commands first to verify they work before building Rust wrappers around them
 - When scaffolding, verify with `otto ci` immediately - a fresh scaffold should pass out of the gate
 - All crates added via `cargo add` to get latest versions, not training-data versions

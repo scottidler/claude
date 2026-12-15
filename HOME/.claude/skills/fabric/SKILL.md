@@ -66,7 +66,7 @@ Each pattern follows this structure:
 | `create_summary` | Generate structured summaries |
 | `create_coding_project` | Scaffold code projects |
 | `create_prd` | Product requirements document |
-| `create_design_document` | Technical design docs |
+| `create_design_document` | Technical planning docs |
 | `create_mermaid_visualization` | Generate Mermaid diagrams |
 | `create_keynote` | Presentation outlines |
 | `create_quiz` | Generate quiz questions |

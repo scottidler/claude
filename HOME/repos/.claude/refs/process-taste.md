@@ -8,9 +8,9 @@ examples are in `refs/design-exemplars.md`.
 ## The pipeline is the process
 
 - Triage every change out loud: targeted fix (just do it) vs real behavior
-  change (design doc first). When ambiguous, ask "targeted fix or design doc?"
-- The funnel is inviolable: discuss/probe -> /create-design-doc (all five
-  passes) -> review-panel -> consensus loop -> /how-to-execute-a-plan (per-phase
+  change (planning doc first). When ambiguous, ask "targeted fix or planning doc?"
+- The funnel is inviolable: discuss/probe -> /plan:create (all five
+  passes) -> /plan:review -> consensus loop -> /plan:build (per-phase
   commit, otto ci green) -> implementation audit -> /cli-shakedown -> ship ->
   verify live. Never substitute another methodology for it.
 - **Never build with open questions or disputes.** Ready-to-build means: every
@@ -27,7 +27,7 @@ examples are in `refs/design-exemplars.md`.
   Never punt a verifiable fact to another human ("you confirm that; don't put
   that on someone else").
 
-## The design doc is the source of truth
+## The planning doc is the source of truth
 
 - Everything agreed lands IN the doc: no follow-on lists, no agent memory, no
   side notes. Rejected alternatives and deferred options get an addendum with
@@ -36,7 +36,7 @@ examples are in `refs/design-exemplars.md`.
   illegitimate regardless of quality ("I don't remember discussing this").
 - Docs state their cross-repo blast radius and the ship order they force.
 - Status fields reflect ground truth (flip to Implemented when true, not
-  before; use Superseded). Design docs are point-in-time; README / CLAUDE.md /
+  before; use Superseded). Planning docs are point-in-time; README / CLAUDE.md /
   AGENTS.md are living and must track shipped reality.
 - Never fabricate process ("Review Passes 3/5" that never ran) and never claim
   future state (a version number that hasn't merged) as current.
@@ -50,7 +50,7 @@ examples are in `refs/design-exemplars.md`.
   zero-code spike that proves it (curl the gateway before building anything).
 - Deferral requires Scott's say-so ("why are we deferring? did I say so?").
   Blockers must be concrete and named, with enumerated solution options.
-- Land in-flight PRs before opening the next design doc; rebase early and
+- Land in-flight PRs before opening the next planning doc; rebase early and
   often; nothing gets orphaned: every branch/PR tracked to landed or closed.
 
 ## Evidence standards

@@ -7,7 +7,7 @@
 # there are no deny-style fixtures; fire-or-bail plus the exact emitted string
 # is the whole contract.
 #
-# The ten classes the design doc's acceptance criterion 1 enumerates are labelled
+# The ten classes the planning doc's acceptance criterion 1 enumerates are labelled
 # `class N` below, in its order:
 #   1 id paste (fires)                       6 fenced block carrying an id (bails)
 #   2 phrase-only (fires)                    7 prompt naming clyde (bails)
@@ -30,7 +30,7 @@ HOOK="$HOOKS/session-recall-guard.sh"
 pass=0
 fail=0
 
-# The emitted text, built once here from the design doc's `Emitted text` section.
+# The emitted text, built once here from the planning doc's `Emitted text` section.
 # A drift between the hook's copy and this one is the failure this asserts.
 want_context() { # want_context <quoted trigger>
   printf '%s' "session-recall hook: this prompt names a prior session, quoted verbatim from it: $1.

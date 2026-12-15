@@ -1,13 +1,13 @@
 ---
 name: staff-engineer
-description: Consult a Staff Engineer persona (via OpenAI Codex) on a design doc. Supports two modes — Design Review (pre-implementation) and Implementation Audit (post-implementation). Codex acts as a skeptical, read-only reviewer that verifies claims by actually running grep/git and reading the code, with no cross-repo restriction.
+description: Consult a Staff Engineer persona (via OpenAI Codex) on a planning doc. Supports two modes — Design Review (pre-implementation) and Implementation Audit (post-implementation). Codex acts as a skeptical, read-only reviewer that verifies claims by actually running grep/git and reading the code, with no cross-repo restriction.
 user-invocable: true
 allowed-tools: [Read, Bash, Glob, Grep, Write, Edit]
 ---
 
 # Staff Engineer Consultation
 
-Summon a Staff Engineer persona (running on OpenAI Codex) to review a design document. Two modes:
+Summon a Staff Engineer persona (running on OpenAI Codex) to review a planning doc. Two modes:
 - **Design Review**: Evaluate whether the design is sound before implementation begins
 - **Implementation Audit**: Judge whether the implementation actually delivered the spec
 
@@ -23,7 +23,7 @@ This is the codex-backed sibling of `/architect` (which runs on Gemini). Use `/s
 
 ## Trigger
 
-`/staff-engineer [path-to-design-doc] [--dirs path1,path2] [optional: focused question or area]`
+`/staff-engineer [path-to-planning-doc] [--dirs path1,path2] [optional: focused question or area]`
 
 Examples:
 - `/staff-engineer` — auto-detect doc and mode
@@ -49,7 +49,7 @@ The Staff Engineer persona is defined in `persona.md` colocated with this skill 
 
 See `notes.md` for operating notes and the few real caveats.
 
-## Step 1: Resolve the Design Doc
+## Step 1: Resolve the Planning Doc
 
 **If a path was provided**, use it directly. Resolve relative paths from `$PWD`.
 
@@ -59,8 +59,8 @@ See `notes.md` for operating notes and the few real caveats.
 find docs/plan docs/design -name "*.md" -printf "%T@ %p\n" 2>/dev/null | sort -rn | head -5 | awk '{print $2}'
 ```
 
-- For **Mode 2 context** (just ran `/how-to-execute-a-plan`): prefer docs containing "Implemented"
-- For **Mode 1 context** (just ran `/create-design-doc`): prefer the most recently modified doc
+- For **Mode 2 context** (just ran `/plan:build`): prefer docs containing "Implemented"
+- For **Mode 1 context** (just ran `/plan:create`): prefer the most recently modified doc
 - Tell the user which doc was found before proceeding
 
 ## Step 1.5: Collect Reference Paths (optional)
@@ -82,7 +82,7 @@ Reference paths passed to the Staff Engineer:
 
 ## Step 2: Detect Mode
 
-Read the design doc and determine the mode:
+Read the planning doc and determine the mode:
 
 **Mode 1 — Design Review**: Doc does NOT contain an "Implemented" status marker. The work has not been done yet. Evaluate whether the design is sound.
 
@@ -117,7 +117,7 @@ else
 fi
 ```
 
-This commit context will be embedded in the Codex prompt alongside the design doc. (Codex can also run git itself in the read-only sandbox, but providing the boundary keeps the audit scoped to the right range.)
+This commit context will be embedded in the Codex prompt alongside the planning doc. (Codex can also run git itself in the read-only sandbox, but providing the boundary keeps the audit scoped to the right range.)
 
 ## Step 4: Call Codex
 
@@ -145,12 +145,12 @@ The script accepts the prompt in two forms:
   mistake, inside the scripts themselves, caused 37% of all review-panel
   failures from 2026-07-13 to 08-03.
 
-Pass `""` as the third arg when there are no reference paths. The design doc is piped to codex on stdin and appears to the reviewer as a `<stdin>` block — prompts may refer to "the design document provided on stdin."
+Pass `""` as the third arg when there are no reference paths. The planning doc is piped to codex on stdin and appears to the reviewer as a `<stdin>` block — prompts may refer to "the planning doc provided on stdin."
 
 ### Mode 1 — Design Review (default prompt):
 
 ```
-Review this design document as the Staff Engineer. The design document is provided on stdin. Implementation has NOT started yet.
+Review this planning doc as the Staff Engineer. The planning doc is provided on stdin. Implementation has NOT started yet.
 
 Identify:
 1. The top risks to correctness, operability, and maintainability — and why they concern you
@@ -164,7 +164,7 @@ Verify against the actual codebase before asserting — run rg/git/read the rele
 ### Mode 1 — Design Review (focused prompt):
 
 ```
-Review this design document (provided on stdin) as the Staff Engineer, focusing specifically on: <user-provided focus>.
+Review this planning doc (provided on stdin) as the Staff Engineer, focusing specifically on: <user-provided focus>.
 
 Verify against the actual code before asserting (rg/git/read). Be specific; cite files and lines.
 ```
@@ -172,7 +172,7 @@ Verify against the actual code before asserting (rg/git/read). Be specific; cite
 ### Mode 2 — Implementation Audit (default prompt):
 
 ```
-Review this design document (provided on stdin) as the Staff Engineer. The implementation is COMPLETE.
+Review this planning doc (provided on stdin) as the Staff Engineer. The implementation is COMPLETE.
 
 Here is the commit log and diff summary since the last release tag:
 
@@ -180,7 +180,7 @@ Here is the commit log and diff summary since the last release tag:
 
 Your job is to audit whether the implementation actually delivered what the design specified.
 
-**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section of the design doc phase by phase, bullet by bullet. For every bullet, verify it was actually implemented by reading the code — run rg to find the symbol, read the file, confirm the wiring. A bullet that says "add X to Y" means read Y and confirm X is there. Do not assume a bullet was done because related work was done. Cross-module wiring, config loading/deserialization hooks, daemon/service integration points, and registration steps are the most commonly skipped — check these explicitly.
+**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section of the planning doc phase by phase, bullet by bullet. For every bullet, verify it was actually implemented by reading the code — run rg to find the symbol, read the file, confirm the wiring. A bullet that says "add X to Y" means read Y and confirm X is there. Do not assume a bullet was done because related work was done. Cross-module wiring, config loading/deserialization hooks, daemon/service integration points, and registration steps are the most commonly skipped — check these explicitly.
 
 Identify:
 1. **Completeness gaps** — every Implementation Plan bullet not implemented or only partially implemented. This is the primary finding. Name the exact bullet and the file/function where the implementation is missing.
@@ -188,7 +188,7 @@ Identify:
 3. Implementation decisions that deviate from the spec — intentional or not
 4. Code patterns that contradict the design's stated approach, and any correctness/operability risk in what was built
 5. Anything skipped, quietly deferred, or changed without acknowledgment
-6. **Behavioral regressions — a first-class finding, and the one you are best placed to catch.** You have git in the read-only sandbox: for every commit that changes runtime behavior, read the PRE-change version of the touched function with `git show <PREV_TAG>:<path>` (or `git show <commit>^:<path>`) and compare it to the current one. Identify any input, command, config, or file that was accepted or produced result A before and now errors, hangs, or produces result B. Two shapes to hunt specifically: (a) a commit message claiming to fix a CLASS ("every X", "all Y forms", "handles Z") that fixes one instance — name the cases in the class still broken; (b) a change whose target is reached by an unrelated code path the phase never touched (a converter still emitting what a new loader rejects; a default another caller reads). The design doc's stated behavior changes are the ALLOWED set; anything a user could have relied on that changed and is NOT called out there is a regression. For each, emit a concrete differential probe on its own line, prefixed `PROBE:` — the exact command or input, what the previous release did (quote the base-version code you read), and what the current tree does.
+6. **Behavioral regressions — a first-class finding, and the one you are best placed to catch.** You have git in the read-only sandbox: for every commit that changes runtime behavior, read the PRE-change version of the touched function with `git show <PREV_TAG>:<path>` (or `git show <commit>^:<path>`) and compare it to the current one. Identify any input, command, config, or file that was accepted or produced result A before and now errors, hangs, or produces result B. Two shapes to hunt specifically: (a) a commit message claiming to fix a CLASS ("every X", "all Y forms", "handles Z") that fixes one instance — name the cases in the class still broken; (b) a change whose target is reached by an unrelated code path the phase never touched (a converter still emitting what a new loader rejects; a default another caller reads). The planning doc's stated behavior changes are the ALLOWED set; anything a user could have relied on that changed and is NOT called out there is a regression. For each, emit a concrete differential probe on its own line, prefixed `PROBE:` — the exact command or input, what the previous release did (quote the base-version code you read), and what the current tree does.
 
 Be specific. Cite exact design sections and cross-check against the actual commits and code (rg/git/read). Report what you verified and how. Do not praise without cause.
 ```
@@ -196,7 +196,7 @@ Be specific. Cite exact design sections and cross-check against the actual commi
 ### Mode 2 — Implementation Audit (focused prompt):
 
 ```
-Review this design document (provided on stdin) as the Staff Engineer, focusing specifically on: <user-provided focus>.
+Review this planning doc (provided on stdin) as the Staff Engineer, focusing specifically on: <user-provided focus>.
 
 The implementation is COMPLETE. Commit context since last tag:
 
@@ -222,7 +222,7 @@ For every `PROBE:` the Staff Engineer emitted — and every behavior-changing co
 - Get the previous-release binary: usually the installed one (`which <tool>`, confirm `<tool> --version` against `$PREV_TAG`); otherwise `git worktree add <tmp> $PREV_TAG` and build there. Never compare the new tree against itself.
 - Run the probe against both binaries and capture both outputs verbatim.
 
-Report under `[CLAUDE]`: a difference the design doc does not call out is a confirmed regression — show the command and both outputs. A probe that behaves identically is a cleared suspicion, worth one line. This step, not the reading, is what catches the class: in the 2026-09-03 audit of otto PR #3, three of four regressions were invisible to every read-only reviewer and fell out of the first old-vs-new run. Running a read-only probe is verification, not fixing — it does not violate the "do not act on findings" rule below.
+Report under `[CLAUDE]`: a difference the planning doc does not call out is a confirmed regression — show the command and both outputs. A probe that behaves identically is a cleared suspicion, worth one line. This step, not the reading, is what catches the class: in the 2026-09-03 audit of otto PR #3, three of four regressions were invisible to every read-only reviewer and fell out of the first old-vs-new run. Running a read-only probe is verification, not fixing — it does not violate the "do not act on findings" rule below.
 
 ## Step 5: Claude's Response
 
@@ -298,20 +298,20 @@ Next actions (if any):
 - <action 1>
 ```
 
-Ask the user if they want to append this summary to the design doc's Open Questions section. If yes, use the Edit tool to append it.
+Ask the user if they want to append this summary to the planning doc's Open Questions section. If yes, use the Edit tool to append it.
 
 ## Error Handling
 
 - If `codex` is not found: it must be installed (`npm install -g @openai/codex` or the user's usual install path); verify with `codex --version`
 - If the doc path doesn't exist: stop and ask the user for the correct path
-- If no design doc found in `docs/plan/` or `docs/design/`: ask the user to provide the path explicitly
+- If no planning doc found in `docs/plan/` or `docs/design/`: ask the user to provide the path explicitly
 - If the script exits non-zero: it prints the full codex trace to stderr — show that and ask the user how to proceed
 - Never fabricate a Staff Engineer response — only display what codex actually returns
 
 ## What Claude Should NOT Do During This Skill
 
 - **Do not construct a `codex` command directly — always use `~/.claude/skills/staff-engineer/script.sh`.** If a prompt is too long to inline, write it to `${TMPDIR:-/tmp}/staff-engineer-prompt*.txt` (never bare `/tmp`, which the sandbox mounts read-only) and pass the file path as arg 2.
-- Do not modify the design doc unless explicitly asked after the consultation
+- Do not modify the planning doc unless explicitly asked after the consultation
 - Do not resolve open questions on behalf of the Staff Engineer — surface them
 - Do not pretend to be the Staff Engineer — keep Claude and Staff Engineer voices clearly separated
 - Do not start implementing, fixing, or acting on any finding — the consultation is advisory only; the user decides what happens next

@@ -169,7 +169,7 @@ echo "architect: gemini review running -- pid $$ (follow: kill -0 \$(cat $PIDFIL
 # path, and retrying here would only delay that fallback.
 #
 # Only the `{"type":"error"}` event messages are inspected, never the raw trace.
-# The trace echoes the ENTIRE design doc back as the user message, so grepping it
+# The trace echoes the ENTIRE planning doc back as the user message, so grepping it
 # wholesale would match a doc that merely discusses quotas, 503s, or
 # PERMISSION_DENIED and misclassify a real failure.
 error_messages() {
@@ -213,7 +213,7 @@ preserve_trace() {
 # trusts the workspace for this session, and plan mode + the persona still enforce
 # read-only.
 # stdin redirection (not `cat |`) so `timeout` wraps gemini directly and can kill
-# it on overrun; gemini reads the design doc from stdin and appends --prompt.
+# it on overrun; gemini reads the planning doc from stdin and appends --prompt.
 # NOTE: this function must NOT touch errexit. An earlier draft did `set +e ...
 # set -e; return $rc` internally, which re-armed errexit before returning, so a
 # non-zero return aborted the script at the call site and NOTHING after it ran.

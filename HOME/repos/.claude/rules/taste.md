@@ -10,11 +10,11 @@ Distilled from a forensic pass over all ~1,629 sessions (4,202 typed messages,
 designing, reviewing, and shipping. Style rules live in `general.md` etc; this
 file is how he DECIDES. Worked examples with verbatim quotes:
 `~/repos/.claude/refs/design-exemplars.md` (read it before authoring or
-reviewing a design doc).
+reviewing a planning doc).
 
-Process-and-evidence sections (pipeline, design doc as source of truth, phasing,
+Process-and-evidence sections (pipeline, planning doc as source of truth, phasing,
 evidence standards) live in `~/repos/.claude/refs/process-taste.md`: read it when
-authoring or reviewing a design doc, executing a plan, or running a review.
+authoring or reviewing a planning doc, executing a plan, or running a review.
 
 ## Quality bar: done means live
 
@@ -22,7 +22,7 @@ authoring or reviewing a design doc, executing a plan, or running a review.
   affected surface exercised (curl/playwright/shakedown). Localhost is not
   shipped. Green CI is not done. "Kick the tires and prove it."
 - Tests must bite: break the code to prove the test fails; positive AND
-  negative cases; comprehensive regression tests specified in the design doc
+  negative cases; comprehensive regression tests specified in the planning doc
   so the bug class cannot recur. Flaky tests get hardened, not retried.
 - Every fix carries causal closure: what was the issue, what action fixed it,
   why did it break (against "it worked for weeks"), and what mechanism

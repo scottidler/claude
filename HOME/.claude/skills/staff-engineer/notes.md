@@ -35,8 +35,8 @@ how the skill is wired.
 - **Clean output**: `-o <file>` captures only the final synthesis, which the
   script prints on success. The verbose execution trace is captured separately
   and dumped to stderr only on failure, for diagnosis.
-- **Doc on stdin**: the design doc is piped in and appears to codex as a
-  `<stdin>` block; prompts refer to "the design document provided on stdin".
+- **Doc on stdin**: the planning doc is piped in and appears to codex as a
+  `<stdin>` block; prompts refer to "the planning doc provided on stdin".
 
 ## Failure modes measured 2026-07-13 .. 2026-08-03 (149 panel dispatches)
 

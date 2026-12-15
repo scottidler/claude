@@ -9,7 +9,7 @@
 # shell matrix CANNOT decide is whether the MODEL acts on the injected line,
 # which is the split Phase 7's success criteria draw: the two discussion
 # prompts below must still INJECT here (no lexical suppressor exists, and the
-# design doc rejects one as Alternative 6), and the criterion that they invoke
+# planning doc rejects one as Alternative 6), and the criterion that they invoke
 # nothing is a live-session measurement recorded in the implementation notes.
 # So what this file pins about them is the wording that earns the decline:
 # the tokens quoted verbatim, and the "only talked about -> invoke nothing"
@@ -106,7 +106,7 @@ injects "repeated token deduped" 'merge, then /handoff, and /handoff again after
 # ---- the discussion class: still injects, and the wording earns the decline --
 # Phase 7's negative criteria are about what the MODEL does with these, not
 # about the hook going quiet. A hook that suppressed them would be the lexical
-# suppressor the design doc rejects (Alternative 6).
+# suppressor the planning doc rejects (Alternative 6).
 injects "discussion: a question about the skill" \
   'is chunk E ready to ship, or do I need to /cli-shakedown it first?' cli-shakedown
 

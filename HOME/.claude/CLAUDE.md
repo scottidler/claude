@@ -11,7 +11,7 @@
 
 ## voice
 - Scott's writing-voice profile: `~/Claude/writing/VOICE.md` (real file, copy-deployed by a private repo's manifest; ~/Claude is the Cowork/Syncthing space, so no symlinks there)
-- Read when: drafting prose as Scott (email, Slack, Confluence, design docs, announcements)
+- Read when: drafting prose as Scott (email, Slack, Confluence, planning docs, announcements)
 - Routed rule: `~/repos/.claude/routed/voice.md`, injected on outward prose
 
 ## identity
@@ -85,7 +85,7 @@ Safety:
 
 ## In-flight program: setup audit (2026-09-13)
 
-- Working the 2026-09-12 audit's 22 changes one design doc per chunk. Baton: `~/repos/scottidler/claude/docs/design/2026-09-13-setup-audit-program.md`
+- Working the 2026-09-12 audit's 22 changes one planning doc per chunk. Baton: `~/repos/scottidler/claude/docs/design/2026-09-13-setup-audit-program.md`
 - Read it before touching hooks, rules, skills, agents, or settings in this repo; pick up the chunk marked `next`, never fold a later chunk in early.
 - The baton and older chunk docs live in `docs/design/`; a new chunk doc goes in `docs/plan/` via `/plan:create`, never beside them.
 
@@ -111,11 +111,11 @@ On-demand docs in `~/repos/.claude/refs/`, read when the scenario calls for it.
 
 ### design-exemplars.md
 - Worked examples of my design/review judgment with verbatim quotes + session provenance
-- Read when: authoring or reviewing a design doc, running an implementation audit, or making a judgment call `rules/taste.md` doesn't settle
+- Read when: authoring or reviewing a planning doc, running an implementation audit, or making a judgment call `rules/taste.md` doesn't settle
 
 ### process-taste.md
-- The pipeline, design-doc-as-source-of-truth, phasing, and evidence standards (split out of `rules/taste.md`)
-- Read when: authoring or reviewing a design doc, executing a phased plan, or running a review panel
+- The pipeline, planning-doc-as-source-of-truth, phasing, and evidence standards (split out of `rules/taste.md`)
+- Read when: authoring or reviewing a planning doc, executing a phased plan, or running a review panel
 
 ### cli.md
 - CLI flag behavior: space-separated multi-value flags (no commas), case-insensitive enum flags, no `--dry-run` on opt-in destructive flags

@@ -167,7 +167,7 @@ class OffSkillNamesTest(unittest.TestCase):
 
 
 class FlipOnAndOffTest(unittest.TestCase):
-    """The design doc's own phrasing: "proven by flipping one on and off",
+    """The planning doc's own phrasing: "proven by flipping one on and off",
     not asserted once for a skill that was never going to resolve anyway."""
 
     def _skills(self) -> set[str]:

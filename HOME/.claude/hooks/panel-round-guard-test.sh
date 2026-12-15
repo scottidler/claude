@@ -17,7 +17,7 @@
 # tool_input.prompt: there is no command word and no shell, so all 16 shapes
 # could pass while proving nothing about prompt parsing, marker placement or
 # path extraction. The six mutations at the bottom are the prompt-appropriate
-# replacement the design doc names.
+# replacement the planning doc names.
 set -u
 export LC_ALL=C
 
@@ -29,7 +29,7 @@ fail=0
 ROOT=$(mktemp -d "${TMPDIR:-/tmp}/panel-round-test.XXXXXX")
 trap 'chmod -R u+w "$ROOT" 2>/dev/null' EXIT
 
-# A fixture worktree that looks like a repo with design docs in it, so the
+# A fixture worktree that looks like a repo with planning docs in it, so the
 # relative-versus-absolute cases have something real to resolve against.
 REPO="$ROOT/repo"
 mkdir -p "$REPO/docs/design" "$REPO/notes"
@@ -38,7 +38,7 @@ printf '# Beta\n\n**Status:** In Review\n' > "$REPO/docs/design/beta.md"
 printf '# Gamma\n\n**Status:** In Review\n' > "$REPO/docs/design/gamma.md"
 printf '# Alpha review log\n\nRound 1 minutes.\n' > "$REPO/docs/design/alpha-review-log.md"
 printf '# Alpha notes\n\nPhase 0.\n' > "$REPO/docs/design/alpha-implementation-notes.md"
-printf '# Scratch\n\nNot a design doc.\n' > "$REPO/notes/scratch.md"
+printf '# Scratch\n\nNot a planning doc.\n' > "$REPO/notes/scratch.md"
 
 ALPHA="$REPO/docs/design/alpha.md"
 BETA="$REPO/docs/design/beta.md"
@@ -169,7 +169,7 @@ check 'both names wrote one entry' 1 "$(ls "$CACHE" | wc -l)"
 echo "=== an unparseable prompt allows and warns (fail open) ==="
 fresh_cache
 run allow 'no path: implementation audit' 'Run an **Implementation Audit** (post-implementation mode) cross-model review'
-run allow 'no path: PR review' 'Review a code change (not a design doc) on the `tatari-tv/clyde` repo: PR #54'
+run allow 'no path: PR review' 'Review a code change (not a planning doc) on the `tatari-tv/clyde` repo: PR #54'
 run allow 'no path, repeated 5 times (1)' 'Run the panel IN PARALLEL as an IMPLEMENTATION REVIEW'
 run allow 'no path, repeated 5 times (2)' 'Run the panel IN PARALLEL as an IMPLEMENTATION REVIEW'
 run allow 'no path, repeated 5 times (3)' 'Run the panel IN PARALLEL as an IMPLEMENTATION REVIEW'
@@ -182,7 +182,7 @@ stderr_of() { # stderr_of <prompt>
     | bash "$HOOK" 2>&1 1>/dev/null
 }
 warned=no
-stderr_of 'Review a code change (not a design doc): PR #54' | grep -q 'no .md path found' && warned=yes
+stderr_of 'Review a code change (not a planning doc): PR #54' | grep -q 'no .md path found' && warned=yes
 check 'the unparseable case says so on stderr' yes "$warned"
 
 echo "=== a missing lib.sh passes the dispatch through (fail open) ==="
@@ -264,7 +264,7 @@ run allow 'indented: round 3' "Design Review of $ALPHA"
 run deny  'indented marker does NOT open the door' "$INDENTED" 'the cap is 3'
 
 echo "=== mutation: the door marker quoted in prose is not a control line ==="
-# This is the exact self-trigger the design doc warns about: the doc being
+# This is the exact self-trigger the planning doc warns about: the doc being
 # reviewed carries the literal marker four times in its own text.
 QUOTED="Design Review of $ALPHA, round 4. The doc says the door is \`PANEL_ROUNDS_ORDERED_BY_SCOTT=5\` and that quoting it must not open it."
 run deny 'quoted marker does NOT open the door' "$QUOTED" 'the cap is 3'
@@ -286,7 +286,7 @@ echo "=== regression: a FENCED marker at column 1 does NOT open the door ==="
 # Audit round 1, 2026-09-14. The group above only ever quoted the marker with
 # inline backticks or indentation, both of which the ^ anchor already rejected,
 # so CI could not see the one form that mattered: column 1 INSIDE a fenced code
-# block. The design doc this guard enforces carries exactly that at :165, so a
+# block. The planning doc this guard enforces carries exactly that at :165, so a
 # round-4 prompt quoting the doc's own door section raised the cap from 3 to 5.
 # The document was opening its own door. These cases are the reason the hook
 # masks fences before matching; break the awk mask and they fail.
@@ -354,7 +354,7 @@ case "$rel_out" in
 esac
 check 'a relative override wrote nothing under the cwd' 0 "$(find "$REL_WORK" -type f | wc -l)"
 
-echo "=== mutation: two .md paths in one prompt key on the design doc ==="
+echo "=== mutation: two .md paths in one prompt key on the planning doc ==="
 fresh_cache
 run allow 'two paths, round 1' "Design Review of $ALPHA. Cross-check against $BETA."
 run allow 'alpha round 2 proves the first path won' "Design Review of $ALPHA"
@@ -395,7 +395,7 @@ run deny  'alpha round 4' "Design Review of $ALPHA" 'this is round 4'
 echo "=== an explicit DOC_PATH wins over any other .md the prompt cites ==="
 # Implementation audit round 3 (2026-10-30), probe 1. With docs/plan/ docs in
 # play, the old step 3 picked the first `design/` token anywhere in the prompt,
-# so a plan review whose OPEN: line cited a design doc was counted against the
+# so a plan review whose OPEN: line cited a docs/design/ doc was counted against the
 # cited doc: one doc's cap evaded, another's spent. Both panel names, both
 # directions, both DOC_PATH spellings callers write.
 mkdir -p "$REPO/docs/plan"
@@ -404,17 +404,17 @@ PLANDOC="$REPO/docs/plan/one.md"
 keyed_path() { sed -n '1p' "$CACHE/$(ls "$CACHE" | head -1)"; }
 for SUB in review-panel plan:review-panel; do
   fresh_cache
-  run allow "$SUB: plan DOC_PATH: with an OPEN naming a design doc" \
+  run allow "$SUB: plan DOC_PATH: with an OPEN naming a docs/design/ doc" \
     "DOC_PATH: $PLANDOC"$'\n'"OPEN: compare $ALPHA"
-  check "$SUB: keyed to the plan doc, not the cited design doc" "path=$PLANDOC" "$(keyed_path)"
+  check "$SUB: keyed to the docs/plan/ doc, not the cited docs/design/ doc" "path=$PLANDOC" "$(keyed_path)"
   fresh_cache
-  run allow "$SUB: design DOC_PATH= with an OPEN naming a plan doc" \
+  run allow "$SUB: design DOC_PATH= with an OPEN naming a docs/plan/ doc" \
     "Skill(plan:review) with DOC_PATH=$ALPHA"$'\n'"OPEN: compare $PLANDOC"
-  check "$SUB: keyed to the design doc, not the cited plan doc" "path=$ALPHA" "$(keyed_path)"
+  check "$SUB: keyed to the docs/design/ doc, not the cited docs/plan/ doc" "path=$ALPHA" "$(keyed_path)"
   fresh_cache
-  run allow "$SUB: bold backticked DOC_PATH after a cited design doc" \
+  run allow "$SUB: bold backticked DOC_PATH after a cited docs/design/ doc" \
     "Context: $BETA"$'\n'"**DOC_PATH**: \`$PLANDOC\`"
-  check "$SUB: the bold form keys to the plan doc" "path=$PLANDOC" "$(keyed_path)"
+  check "$SUB: the bold form keys to the docs/plan/ doc" "path=$PLANDOC" "$(keyed_path)"
   fresh_cache
   run allow "$SUB: no DOC_PATH, a docs/plan path only" \
     "Read notes/scratch.md then review docs/plan/one.md"

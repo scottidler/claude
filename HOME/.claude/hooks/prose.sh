@@ -60,7 +60,7 @@
 #                                prior turn's reply. The em-dash and length
 #                                rules need no prompt and still run.
 #
-# PROMPT EXTRACTION (Data Model of the design doc, amended by spike 0h):
+# PROMPT EXTRACTION (Data Model of the planning doc, amended by spike 0h):
 #   Stop          the newest `type=="last-prompt"` record's `lastPrompt`, or the
 #                 newest plain `type=="user"` record, whichever sits LATER in the
 #                 file. last-prompt is primary because the user-record predicate
@@ -96,7 +96,7 @@ esac
 # literal U+2014 (rules/safety.md: the escape is the substitute, never a companion).
 EMDASH=$'\u2014'
 
-# Offer phrases, from the design doc's offer test. `Let me know if` is
+# Offer phrases, from the planning doc's offer test. `Let me know if` is
 # deliberately out: it is the loosest form and reads as a status closer as often
 # as an offer.
 OFFERS='(Want me to|Shall I|Should I|Say the word|Say go|your call|Would you like me to|Do you want me to|If you want,? I can)'

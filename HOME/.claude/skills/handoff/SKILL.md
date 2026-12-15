@@ -48,7 +48,7 @@ Write a handoff so a fresh agent can continue. Save it to **`docs/handoff/<slug>
 - **The first line under the title is `Branch: <branch>`**, where `<branch>` is `git rev-parse --abbrev-ref HEAD`. `handoff-guard.sh` greps `docs/handoff/*.md` for that exact line to point the next session on the same branch at the doc, so it must be present, on its own line, unformatted.
 - A per-session temporary location cannot be found by anything and dies with the session that wrote it. If HEAD is detached or the work is not in a repo, ask the user where it goes rather than inventing a throwaway location.
 
-- Do not duplicate what other artifacts already hold (design docs, plans, ADRs, issues, commits, diffs). Reference them by path or URL.
+- Do not duplicate what other artifacts already hold (planning docs, plans, ADRs, issues, commits, diffs). Reference them by path or URL.
 - **Name the commits.** The branch, its HEAD sha, and what landed in each commit that matters. A receiver who cannot tell which commits are yours re-derives the diff.
 - **Name the PR URL** if one is open, with its CI and review state at the time of writing.
 - **List the read-first paths**, in order, as the first thing the receiver should open. The handoff is an index; this is its table of contents.

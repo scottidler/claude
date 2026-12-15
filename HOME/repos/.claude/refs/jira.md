@@ -35,7 +35,7 @@ Example:
 ## Description
 
 - Lead with context: why this work exists
-- Include links to design docs, PRs, Slack threads, Confluence pages
+- Include links to planning docs, PRs, Slack threads, Confluence pages
 - Keep it scannable; use headers and bullets over paragraphs
 
 ## JQL Searches (Atlassian MCP)

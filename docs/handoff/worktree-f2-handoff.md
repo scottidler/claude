@@ -2,7 +2,7 @@
 
 **Branch:** `worktree-f2-handoff`, in the worktree `/home/saidler/repos/scottidler/claude/.claude/worktrees/f2-handoff`
 **HEAD:** `edafdcd`
-**Design doc:** `docs/design/2026-09-18-handoff-and-waiting-discipline.md` (Status: Approved, building)
+**Planning doc:** `docs/design/2026-09-18-handoff-and-waiting-discipline.md` (Status: Approved, building)
 
 ## Next action
 

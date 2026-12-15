@@ -80,7 +80,7 @@ Behavior changed? Check all four surfaces agree, not just the one you edited:
 rg -n '<the old string>' src/ README.md plugin/
 ```
 
-- A design doc that enumerates "the N places this appears" is a **floor, not a
+- A planning doc that enumerates "the N places this appears" is a **floor, not a
   count**. Grep it yourself. On persona-cli the doc listed 9 sites; the real
   number was 10, and the missed one was in `plugin/`.
 - **A tag is immutable bytes.** A doc site missed inside a tag costs a whole new
@@ -140,7 +140,7 @@ name alone). Validate with `bin/skillzy validate` and
 
 ## Scar tissue (2026-09-21, persona-cli, three tags for one feature)
 
-Both of these shipped because verification was scoped to the design doc rather
+Both of these shipped because verification was scoped to the planning doc rather
 than to the repo's published surfaces:
 
 - **v1.9.1** existed only because `plugin/skills/lookup/SKILL.md` still documented

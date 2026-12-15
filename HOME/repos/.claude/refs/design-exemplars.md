@@ -3,7 +3,7 @@
 Worked examples of Scott's design/review judgment, mined from all ~1,629
 sessions (2026-05 through 2026-07). Each is a real episode: what was proposed,
 what he rejected or accepted, and the visible reasoning. Use these as few-shot
-calibration when authoring or reviewing a design doc, auditing an
+calibration when authoring or reviewing a planning doc, auditing an
 implementation, or deciding a judgment call the distilled rules
 (`~/repos/.claude/rules/taste.md`) don't settle.
 
@@ -115,7 +115,7 @@ Slack unfurl previews accumulated patch-on-patch options.
 > semantics and how Slack and others recommend doing it, like a professional."
 
 Resolution: pragmatic option A now, aspiration B recorded as an addendum, all
-through a design doc. (cf6df9c6 | marquee, 2026-06-25)
+through a planning doc. (cf6df9c6 | marquee, 2026-06-25)
 
 ## 7. Derived fields never diverge
 
@@ -142,7 +142,7 @@ a gated repo."
 > main, then run bump. Whats so fucking hard?"
 
 Then the durable fix: fold the gated flow into the `bump` tool itself via a
-design doc, and tighten the config invariant in github-setup. Recurring
+planning doc, and tighten the config invariant in github-setup. Recurring
 process failures get fixed in the tool and the rails, not per session.
 (067afb22 | -home-saidler, 2026-06-12)
 
@@ -292,13 +292,13 @@ Tests aren't evidence until demonstrated to fail on broken code.
 
 ## 20. Acceptance criteria are assert statements
 
-On Jira tickets, generalized to design docs during the pentest planning work:
+On Jira tickets, generalized to planning docs during the pentest planning work:
 
 > "there is a Custom field called Acceptance Criteria that MUST be filled
 > out. this is 3-5 assert statements/phrases that evaluate to be true when
 > the work is finished"
 
-And the accepted fifth-pass behavior on a design doc: "Resolved both open
+And the accepted fifth-pass behavior on a planning doc: "Resolved both open
 questions instead of punting ... Added Acceptance Criteria: concrete
 done-conditions ... a zero dead-code-warnings check as proof the snap paths
 are truly excised (not #[allow]-silenced)." Done-conditions are falsifiable,

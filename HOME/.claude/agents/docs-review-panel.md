@@ -1,6 +1,6 @@
 ---
 name: docs-review-panel
-description: Run the three installed doc-audit skills (readability, Vale, review-docs) as seats in PARALLEL on one markdown doc, collapse their feedback into one concise ranked list, then apply the fixes to a copy of the doc. Use when the user says "docs panel", "run the doc skills on this", "audit and fix this doc", or wants a readable, de-slopped version of a tech spec, README, design doc or runbook. Not for architecture review (use plan:review-panel or spec:review).
+description: Run the three installed doc-audit skills (readability, Vale, review-docs) as seats in PARALLEL on one markdown doc, collapse their feedback into one concise ranked list, then apply the fixes to a copy of the doc. Use when the user says "docs panel", "run the doc skills on this", "audit and fix this doc", or wants a readable, de-slopped version of a tech spec, README, planning doc or runbook. Not for architecture review (use plan:review-panel or spec:review).
 tools: Bash, Read, Grep, Glob, Write, Edit
 model: opus
 ---

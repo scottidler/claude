@@ -28,7 +28,7 @@ lappy, desk, shipit, bump, sdv, handoff).
 
 - Writing-voice profile: `~/Claude/writing/VOICE.md` (copied, not symlinked; `~/Claude`
   is the Cowork/Syncthing space)
-- Read when: drafting prose as me (email, Slack, Confluence, design docs, announcements)
+- Read when: drafting prose as me (email, Slack, Confluence, planning docs, announcements)
 - Always-on trigger rule: `routed/voice.md`
 
 ## identity
@@ -139,7 +139,7 @@ On-demand docs in `~/repos/.claude/refs/`, read when the scenario calls for it.
 - `slack.md` - Slack mrkdwn, posting patterns, ID reference. Read when: posting to Slack.
 - `jira.md` - issue types, ticket naming, acceptance criteria. Read when: working a Jira ticket.
 - `design-exemplars.md` - worked examples of my design and review judgment with verbatim
-  quotes. Read when: authoring or reviewing a design doc, running an implementation audit,
+  quotes. Read when: authoring or reviewing a planning doc, running an implementation audit,
   or making a judgment call `rules/taste.md` does not settle.
 - `dealing-with-large-files.md` - safe decomposition of large source files.
   Read when: splitting files over the size threshold.

@@ -7,7 +7,7 @@
 # do I") was measured at 38.2% of typed prompts and is NOT built. This predicate
 # fires on 0.41%: 48 non-meta human prompts on Phase 2's frozen snapshot, and
 # zero across all 6,843 non-human records. (Design-time figures were 46 and
-# 6,820 on round 3's smaller extraction; AC2 in the design doc pins the snapshot
+# 6,820 on round 3's smaller extraction; AC2 in the planning doc pins the snapshot
 # figure and reconciles the two.)
 #
 # WIRING: registered in ~/.claude/settings.json under hooks.UserPromptSubmit on
@@ -56,7 +56,7 @@
 # compaction continuation. So it earns its place by suppressing MACHINE
 # RECORDS, not by catching humans who paste code.
 #
-# THE ID ARM is the regex below, verbatim from the design doc. The lookarounds
+# THE ID ARM is the regex below, verbatim from the planning doc. The lookarounds
 # exclude `/`, any word character, `-`, `"` and `'`. That is load-bearing: the
 # prose form "not adjacent to /, \" or '" omits `\w` and `-` and scores 50
 # rather than 46. The test separates a session id from a string literal
@@ -111,7 +111,7 @@ case "${1:-}" in
     ;;
 esac
 
-# The id arm, verbatim from the design doc. Case-sensitive on purpose: the
+# The id arm, verbatim from the planning doc. Case-sensitive on purpose: the
 # character class is literally [0-9a-f], and a `-i` would widen it.
 UUID_RE='(?<![/\w\-"'"'"'])[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![/\w\-"'"'"'])'
 # The phrase arm, case-insensitive: these are prose fragments and a prompt

@@ -39,7 +39,7 @@
 # (docs/plan/2026-11-15-plan-plugin-org-canonical.md, Phase 6 and 7); the old
 # _SCOTT spelling is still accepted. It must be a NONBLANK LINE OF ITS OWN, matched
 # ^PANEL_ROUNDS_ORDERED_BY_(SCOTT|OWNER)=[0-9]+$, never at a word boundary anywhere in
-# the prompt. The design doc this guard was built from carries that literal
+# the prompt. The planning doc this guard was built from carries that literal
 # marker followed by an integer four times, in its own prose, and quoting prior
 # findings is the normal shape of a round-4 prompt: an "anywhere" match would
 # let the document being guarded raise its own cap, invisibly, which is exactly
@@ -207,7 +207,7 @@ explicit_doc() { # explicit_doc  (prompt on stdin)
 }
 
 # The Phase 0 reference extractor, four steps, measured at 97.4% over all 348
-# real dispatches in ~/.claude/projects. Step 2 is the one the design doc's
+# real dispatches in ~/.claude/projects. Step 2 is the one the planning doc's
 # sketch omits and Phase 0 added: a round-2 prompt that cites its own review log
 # or implementation notes must still key on the doc, or every round after the
 # first counts against a different file.
@@ -247,7 +247,7 @@ fi
 
 # review-panel.md:90 Step 1.2's test, anchored to a Status LINE rather than run
 # as a substring search over the whole file. Same defect class as the door: the
-# design doc this guard enforces discusses `Status: Implemented` in its own
+# planning doc this guard enforces discusses `Status: Implemented` in its own
 # prose twice, so a "contains" test reads an In Review doc as Mode 2 and hands
 # it a second set of three rounds. An unreadable or absent doc is Mode 1.
 # Scoped to the doc's METADATA BLOCK, everything above the first `## ` heading,
@@ -294,7 +294,7 @@ fi
 # simplification. A trailing CR is stripped so a CRLF prompt is not a silent
 # no-door.
 # Fenced code blocks are MASKED OUT before the match. This is the
-# git-release-guard.sh:298-310 precedent the design doc cites, which reads its
+# git-release-guard.sh:298-310 precedent the planning doc cites, which reads its
 # own marker off a masked copy "so the marker cannot open the door from inside
 # a commit message". The same class bites here and audit round 1 (2026-09-14)
 # proved it: the doc this guard enforces carries the marker at column 1 inside

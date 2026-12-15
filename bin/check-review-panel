@@ -87,7 +87,7 @@ say ""
 
 # ---- 2. Live end-to-end review ----------------------------------------------
 cat > "$RUN/doc.md" <<'EOF'
-# Design Document: Health Check Probe
+# Planning Doc: Health Check Probe
 
 **Author:** Scott Idler
 **Status:** In Review

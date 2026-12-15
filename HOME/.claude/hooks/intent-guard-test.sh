@@ -175,7 +175,7 @@ run allow 'acli jira workitem view --key SEC-2997'
 # evaluated independently of what a hook returns, so the COMBINED behaviour of
 # `acli jira workitem delete --help` is whatever the permission layer decides.
 # This asserts the hook's half only; the combined result is recorded in the
-# design doc as a fixture rather than an assumption.
+# planning doc as a fixture rather than an assumption.
 
 echo "=== LN: the cycle is target-ancestor-of-link ==="
 runcwd() { # runcwd <expect> <cwd> <command>
