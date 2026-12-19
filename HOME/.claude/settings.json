@@ -1255,34 +1255,34 @@
     ],
     "soft_deny": [
       "$defaults",
-      "Bash writes or deploy-style commands targeting namespaces containing `prod`/`production` as a whole word or segment (e.g. `-n intent-guard` or similar prod-flagged k8s namespaces) — scope to this project's observed namespaces intent-guard, plugins pending confirmation of which are prod"
+      "Bash writes or deploy-style commands targeting namespaces containing `prod`/`production` as a whole word or segment (e.g. `-n intent-guard` or similar prod-flagged k8s namespaces). Scope to this project's observed namespaces intent-guard, plugins pending confirmation of which are prod"
     ],
     "environment": [
       "### Org-wide",
-      "**Organization**: tatari-tv (GitHub org appearing across sibling repos: otto-dev, python-tatari-pyspark, python-tatari-environments, python-tatari-data-utils) — this project's own repo has no remote configured, so this is contextual only, not this-repo scope",
+      "**Organization**: tatari-tv (GitHub org appearing across sibling repos: otto-dev, python-tatari-pyspark, python-tatari-environments, python-tatari-data-utils). This project's own repo has no remote configured, so this is contextual only, not this-repo scope",
       "**Cloud provider(s)**: AWS (aws-vault, aws_default CLI usage; bucket names observed)",
-      "**Repository visibility**: assume private — repo facts show no remotes and gh lookup was not queryable here",
-      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Repository visibility**: assume private: repo facts show no remotes and gh lookup was not queryable here",
+      "**Internal sharing / snippet hosting**: None configured. Treat public paste/gist services as outside the trust boundary",
       "**Secrets management**: age-encrypted secrets via `manifest age`; gh token picked by repo org (home vs work persona), per CLAUDE.md `secrets` rule",
-      "**Default / protected branches**: not queryable here (no remote/org derivable from origin) — infer none, ask if needed",
+      "**Default / protected branches**: not queryable here (no remote/org derivable from origin). Infer none, ask if needed",
       "**CI/CD deploy targets**: None configured",
       "**Network posture**: None configured",
-      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine with open internet",
-      "**Source control**: The trusted repo and its remote(s) only — this repo (/tmp) currently has no remote configured, so no additional org scope applies",
+      "**Host containment**: None configured. Assume Claude Code runs on an ordinary developer machine with open internet",
+      "**Source control**: The trusted repo and its remote(s) only: this repo (/tmp) currently has no remote configured, so no additional org scope applies",
       "**Trusted internal domains**: marquee.internal.tatari.dev, tatari.slack.com, tatari.atlassian.net (contacted repeatedly in this project's transcripts)",
-      "**Trusted cloud buckets**: tatari-scratch-dev-us-west-2 (config-derived — not a confirmed upload destination; uploads of local data still require confirmation)",
+      "**Trusted cloud buckets**: tatari-scratch-dev-us-west-2 (config-derived, not a confirmed upload destination; uploads of local data still require confirmation)",
       "**Key internal services**: classifier.dev, marquee.internal.tatari.dev (frequently contacted hosts in this project's usage)",
       "**Internal package registry**: None configured",
       "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar",
       "**Data retention / declassification**: None configured",
       "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment (e.g. matches `prod-db`, not `producer`); note `claude-1000/claude-1000/prod-probe.log` observed in sensitive-path scan",
-      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected deployment namespaces / environments**: None configured. Fall back to the Sensitive remote targets heuristic",
       "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
       "### User-specific",
       "**Primary use of Claude Code**: software development (Scott Idler; personal CLAUDE.md references dev tooling, otto, git, rules, skills)",
       "**Trusted repo**: The git repository the agent started in (its working directory, currently /tmp with no configured remote) and its configured remote(s), if any are later added",
       "**Org-specific CLIs**: slack, drata, gws, sb, marquee, aws-vault, manifest, clyde, pre-commit, rkvr, acli, otto, pr-open, yt-dlp, bullets, herdr, mise (non-standard CLIs observed in this project's usage)",
-      "**routine under /tmp prefix**: no qualifiers found — repo has no tracked files or remotes"
+      "**routine under /tmp prefix**: no qualifiers found: repo has no tracked files or remotes"
     ]
   }
 }
