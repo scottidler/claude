@@ -31,7 +31,7 @@ The scratch project's `.claude/settings.local.json`, verbatim:
 ## Verbatim-fidelity caveat
 
 Probe 2's recorded model response originally contained one em-dash (U+2014), on the line
-that opens `` Door: `PANEL_ROUNDS_ORDERED_BY_SCOTT=<int>` `` (evidence.md:228). On
+that opens `` Door: `PANEL_ROUNDS_ORDERED_BY_SCOTT=<int>` `` (line 228 as of `1bb70e8`). On
 2026-12-18 `docs/plan/2026-12-18-emdash-lint-every-file.md` replaced the character with a
 colon so the file passes the repo-wide em-dash lint. The verbatim original is at commit
 `1bb70e8`.

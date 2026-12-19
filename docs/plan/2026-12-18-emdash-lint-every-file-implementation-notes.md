@@ -85,3 +85,25 @@
 
 ### Open questions
 - None.
+
+## Implementation audit fold-in (orchestrator, 2026-12-19)
+
+Panel round 1, Mode 2: `~/.cache/review-panel/runs/cb4f96c0/synthesis.md`. Must-fix 1, cheap-win 4, defer 5.
+
+### Design decisions
+- Must-fix (`bin/emdash-lint`): `git grep -I` honors `.gitattributes`, so `*.md binary` or `*.md -diff` hid a dash and the checker exited 0. Replaced with `git ls-files -z` for the list and `LC_ALL=C grep -HnIF --color=never` for the search; regular files only (`[ -f ] && [ ! -L ]`); grep's stderr is no longer merged into the hit list. Commit `549c3b3`. Recorded as a Resolved Decision in the doc.
+- Cheap win, output depended on `GIT_TRACE` / `grep.column`: gone with the switch to grep; covered by a test case.
+- Cheap win, the test failed under `LC_ALL=C` (`$'\u2014'` is not expanded in that locale): the fixture dash is now `printf '\xe2\x80\x94'`. Suite: 15 passed under both the default locale and `LC_ALL=C`.
+- Cheap win, the test could write to the real repo through an inherited `GIT_DIR` / `GIT_INDEX_FILE`: those variables are unset at the top, and a failed `mktemp` aborts.
+- Cheap win, comma splices left in prose: the 7 confirmed sites plus the `run-via` semicolon fixed in `65a6d1f`.
+- Defer, stale check accepted a directory named `SKILL.md`: fixed anyway (`[ ! -f ]`), with a test case.
+- Defer, evidence.md cited `:228`, true only at `1bb70e8`: now reads "line 228 as of `1bb70e8`".
+
+### Deviations
+- None from the doc after the Architecture and Resolved Decisions update in this fold-in.
+
+### Tradeoffs
+- The file list is passed to one `grep` as arguments, not through `xargs`: `xargs` folds grep's "no match" (1) and "error" (2) into one exit 123. The current tree is far below ARG_MAX; revisit only if the repo grows by orders of magnitude.
+
+### Open questions
+- None. Disclosed for the record: `71b6467` (Phase 5) was red when committed, because the Phase 3 notes quoted two literal em-dashes that the new lint caught once the notes were tracked. Fixed in `b1e82e0`. The doc said 8 SKILL.md files had a frontmatter dash; 10 were edited (run-via and sys-heat), already disclosed in the Phase 3 notes.

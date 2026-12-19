@@ -46,7 +46,7 @@
 
 ### Overview
 
-- `bin/emdash-lint`: one script, no arguments, no env overrides. `git grep -nIF $'\xe2\x80\x94'` over tracked files, with one pathspec exclude per entry of a hardcoded `EXEMPT` array.
+- `bin/emdash-lint`: one script, no arguments, no env overrides. `git ls-files` (with one pathspec exclude per entry of a hardcoded `EXEMPT` array) gives the files; `LC_ALL=C grep -HnIF $'\xe2\x80\x94'` searches them. (Built first as `git grep -nIF`; changed after the implementation audit, see Resolved Decisions.)
 - `bin/emdash-lint-test.sh`: copies the script into a scratch git repo and asserts exit codes. Copies the `bin/prose-report` + `bin/prose-report-test.sh` pattern.
 - `.otto.yml` `lint` calls `bin/emdash-lint`; the `FILES` array and its `rg` call go. `otto test` runs the new test.
 
@@ -164,6 +164,8 @@ Build location: a separate worktree on branch `emdash-lint-every-file`, created 
   - Observed on main: prints `1`.
 
 ## Resolved Decisions
+
+- 2026-12-19, **`git ls-files` + `grep`, not `git grep -I` (implementation audit, must-fix):** a `.gitattributes` `binary` or `-diff` line makes `git grep -I` skip a text file, so the checker passed with a dash present. `LC_ALL=C grep -I` decides binary by content (a NUL byte). Regular files only: symlinks and tracked files missing from the working tree are skipped. Bites: four new test cases fail against the `git grep` version.
 
 - 2026-12-18, **scope:** every tracked regular text file except vendored skill copies, excluded by directory. Vendored = imported verbatim from an upstream, per its import commit. Panel round 1 added `karpathy-guidelines`.
 - 2026-12-18, **exempt list vs marker file:** array (Staff Engineer; the Architect preferred markers). A marker adds a file to an upstream copy; 8 rarely-changing dirs fit one array that fails closed.
