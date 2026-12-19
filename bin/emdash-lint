@@ -1,7 +1,7 @@
 #!/bin/bash
 # emdash-lint: fail when any tracked file carries an em dash, except the vendored
 # skill dirs below. Takes no arguments; nothing overrides EXEMPT.
-# Exit 0 clean, 1 em dash found, 2 stale EXEMPT entry or a git error.
+# Exit 0 clean, 1 em dash found, 2 stale EXEMPT entry, or a git or grep error.
 set -u
 
 EXEMPT=(
@@ -20,14 +20,27 @@ cd "$top" || exit 2
 
 specs=(.)
 for dir in "${EXEMPT[@]}"; do
-  if ! git ls-files --error-unmatch "$dir/SKILL.md" >/dev/null 2>&1; then
-    echo "emdash-lint: stale EXEMPT entry (no tracked $dir/SKILL.md): $dir" >&2
+  if ! git ls-files --error-unmatch "$dir/SKILL.md" >/dev/null 2>&1 || [ ! -f "$dir/SKILL.md" ]; then
+    echo "emdash-lint: stale EXEMPT entry (no tracked $dir/SKILL.md file): $dir" >&2
     exit 2
   fi
   specs+=(":!$dir")
 done
 
-out=$(git grep -nIF $'\xe2\x80\x94' -- "${specs[@]}" 2>&1)
+# The file list comes from git, the search from grep. `git grep -I` lets a
+# .gitattributes `binary` or `-diff` line hide a text file, so binary detection
+# is grep's, by content (a NUL byte), under the C locale. Symlinks are skipped:
+# they point outside the repo. A tracked file missing from the working tree is
+# skipped with it.
+mapfile -d '' tracked < <(git ls-files -z -- "${specs[@]}")
+wait $! || { echo "emdash-lint: git ls-files failed" >&2; exit 2; }
+files=()
+for f in "${tracked[@]}"; do
+  [ -f "$f" ] && [ ! -L "$f" ] && files+=("$f")
+done
+[ "${#files[@]}" -gt 0 ] || exit 0
+
+out=$(LC_ALL=C grep -HnIF --color=never -e $'\xe2\x80\x94' -- "${files[@]}")
 rc=$?
 case $rc in
   0)
@@ -36,8 +49,5 @@ case $rc in
     exit 1
     ;;
   1) exit 0 ;;
-  *)
-    printf '%s\n' "$out" >&2
-    exit 2
-    ;;
+  *) exit 2 ;;
 esac
