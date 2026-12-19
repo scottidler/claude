@@ -34,7 +34,7 @@ no installs).
 Creating a playlist acts on a user's account, so it needs a **user bearer token
 (OAuth) with `playlist-modify-public` / `playlist-modify-private` scope**. A
 client-credentials (app) token built from just the client id/secret **cannot**
-create playlists, it'll 401/403. This skill mints a user bearer token by
+create playlists: it'll 401/403. This skill mints a user bearer token by
 refreshing a long-lived **refresh credential**, so no browser is needed per run.
 
 ## Credentials (already in the environment)
@@ -49,7 +49,7 @@ If `$SPOTIFY_REFRESH_TOKEN` is missing, do the **one-time bootstrap** first.
 ## Normal workflow (refresh token already set)
 
 1. **Gather the songs.** From the user's list, image, or theme. For accuracy,
-   resolve the **artist** for each title yourself before searching, bare titles
+   resolve the **artist** for each title yourself before searching: bare titles
    are ambiguous (e.g. "Magic" matches dozens of songs; "Magic" by Pilot does
    not). For "top N one-hit wonders" style lists, the artist is the whole point.
 
@@ -98,7 +98,7 @@ This needs the user to approve in a browser once; after that it's automatic fore
    ```
    The token is a **long-lived credential** that grants ongoing write access to
    Scott's account until it is manually revoked. The script does **not** print it
-   to stdout, it writes it to `$HOME/.config/spotify/refresh-token` (mode 0600) and
+   to stdout: it writes it to `$HOME/.config/spotify/refresh-token` (mode 0600) and
    prints only that path. **Never `cat`/`echo`/paste the token into chat, logs, or
    a transcript.** Encrypt it into the secret store and shred the plaintext:
    ```bash

@@ -37,5 +37,5 @@ manifest -l '*' | bash   # just the link section
 
 - Edit files under `HOME/`, never the deployed copy in `$HOME`: the repo is the source of truth, `manifest` just symlinks it into place.
 - Rules in `HOME/repos/.claude/rules/` are either always-on or path-scoped (frontmatter controls which); refs in `HOME/repos/.claude/refs/` are read on demand, not auto-loaded.
-- Private/sensitive material (voice corpus, secrets) does not live here, see `scottidler/keep`.
+- Private/sensitive material (voice corpus, secrets) does not live here. See `scottidler/keep`.
 

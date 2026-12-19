@@ -13,7 +13,7 @@ Summon Gemini's Architect persona to review a planning doc. Two modes:
 
 > **Running both reviewers?** When you want the Architect *and* the Staff
 > Engineer on the same doc (the usual case), invoke the `review-panel` agent
-> instead, it resolves doc/mode/dirs once, fans out both reviewers in parallel
+> instead: it resolves doc/mode/dirs once, fans out both reviewers in parallel
 > with monitoring, and returns one reconciled findings list. This skill remains
 > the way to consult the Architect *alone* or to drive multi-round follow-up.
 

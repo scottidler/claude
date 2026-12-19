@@ -64,7 +64,7 @@ even writing to `/tmp` fails). That's the safe default: use it for anything that
 only reads or inspects (tests that don't need to write, linters, `--version`
 checks, diagnostics).
 
-If the command needs to write files, add `--write` (`sandbox_mode=workspace-write`;
+If the command needs to write files, add `--write` (`sandbox_mode=workspace-write`:
 writes allowed under the cwd, network still blocked). If it needs network too,
 that requires `--danger-full-access`, which removes sandboxing entirely: **always
 confirm with the user before passing this flag**; don't infer that a command needs
