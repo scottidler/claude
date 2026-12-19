@@ -23,7 +23,7 @@ task runners, and CI all follow the symlink and never know the difference.
 
 Reach for this when build artifacts are the disk problem, not stale-artifact
 cleanup. If a disk fills because hot repos rebuild gigabytes of `target/` daily,
-no amount of *sweeping old artifacts* keeps up, the fix is to stop writing build
+no amount of *sweeping old artifacts* keeps up: the fix is to stop writing build
 output to the constrained drive at all. (For reclaiming genuinely stale artifacts
 in place, that's `cargo-sweep`/`sweep-repos`, a complementary tool, not this one.)
 
@@ -105,7 +105,7 @@ The script auto-selects; you rarely override it. The short version:
 
 - **same filesystem** → `mv` (instant rename, no copy)
 - **local, cross-filesystem** → tar pipe (fastest for many small files,
-  hardlink-safe, no compression, there's no slow link to amortize it against)
+  hardlink-safe, no compression: there's no slow link to amortize it against)
 - **cross-machine** → `rsync -aHX` over ssh (resumable; `-H` is mandatory or it
   shatters hardlinks)
 
@@ -116,7 +116,7 @@ where compression tradeoffs matter.
 
 ## Setting it up to stay fixed (cron)
 
-A one-time relocation isn't enough, newly cloned repos build to the OS disk
+A one-time relocation isn't enough: newly cloned repos build to the OS disk
 until relocated. The durable setup is a daily cron that re-runs the script
 (idempotent, so it only acts on new repos):
 

@@ -55,7 +55,7 @@ cross-machine (--remote)?   -> rsync -aHX    (resumable; -H mandatory)
 
 `tar | gzip | tar` (or `targz`) only helps when a **slow link** (a network) is the
 bottleneck and CPU time spent compressing is cheaper than bytes sent. On a local
-SSD-to-SSD copy there's no slow link, compression just burns CPU and *slows the
+SSD-to-SSD copy there's no slow link: compression just burns CPU and *slows the
 move down*. So the local tar pipe is raw (`tar -cf - . | tar -xpf -`), no `-z`.
 
 ### Why tar pipe locally but rsync cross-machine

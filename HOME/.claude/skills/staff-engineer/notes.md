@@ -10,12 +10,12 @@ how the skill is wired.
 
 - **Reads any file on disk**, not just `$PWD`. A live test from `/tmp/setest`
   read `~/.claude/skills/architect/persona.md` in a different tree without any
-  `--include-directories`-style flag. So there is **no cross-repo jail**, the
+  `--include-directories`-style flag. So there is **no cross-repo jail**: the
   reviewer verifies referenced repos by absolute path directly.
 - **Runs real read-only shell**: `rg`, `git log`/`git blame`/`git show`, `sed`,
   `find`, `wc`, etc., executed in a sandbox that blocks writes and network. So
   the Architect's "ripgrep not available" and "run_shell_command not found"
-  failure modes **do not exist** here, codex actually executes `rg`/`git`.
+  failure modes **do not exist** here: codex actually executes `rg`/`git`.
 - **Cannot write anything**: no file edits, no file creation, no commands that
   mutate state. This is by design and correct for a reviewer. The practical
   limit: codex cannot run tests/builds that need to write (compile artifacts,

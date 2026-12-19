@@ -34,7 +34,7 @@ Examples:
 
 ## Gemini Architect Background
 
-The Architect persona is defined in `persona.md` colocated with this skill and injected by `script.sh`, which prepends it to the prompt on every Gemini call. (It is deliberately NOT delivered via `--policy`, that flag loads `*.toml` policy-engine files only and silently ignores markdown, nor via the global `~/.gemini/GEMINI.md`, which would force the persona onto every unrelated `gemini` call.) It enforces:
+The Architect persona is defined in `persona.md` colocated with this skill and injected by `script.sh`, which prepends it to the prompt on every Gemini call. (It is deliberately NOT delivered via `--policy`: that flag loads `*.toml` policy-engine files only and silently ignores markdown, nor via the global `~/.gemini/GEMINI.md`, which would force the persona onto every unrelated `gemini` call.) It enforces:
 - Strictly read-only and consultative, never plans, edits files, or runs tests
 - Highly skeptical, empirically verifies claims against the codebase before opining
 - Humble, does not assume correctness of any syntax, structure, or claim without verification
@@ -61,7 +61,7 @@ Gemini restricts file access to the current workspace by default and will refuse
 
 1. **Doc root (auto)**: if the planning doc is outside `$PWD`, include its repo root.
 2. **`--dirs <comma-list>`**: explicit user-supplied dirs from the slash command. Parse these out of the trigger args before treating the remainder as the focus question.
-3. **Reference repos mentioned in the prompt or doc.** This is the common case, the user asks the Architect to compare against another repo, or the planning doc cites a reference implementation. Scan:
+3. **Reference repos mentioned in the prompt or doc.** This is the common case: the user asks the Architect to compare against another repo, or the planning doc cites a reference implementation. Scan:
    - The user's focus question / follow-up prompt
    - The planning doc body (especially "Prior art / Reference / Modeled after" sections, and links to local paths)
    - The conversation immediately before `/architect` was invoked
@@ -115,7 +115,7 @@ Including extra workspace directories:
   - /home/saidler/repos/other-team/svc       (--dirs)
 ```
 
-If no extra dirs were collected, `EXTRA_DIRS` will be empty, that is fine, pass `""` as the third arg. The script no-ops `--include-directories` in that case.
+If no extra dirs were collected, `EXTRA_DIRS` will be empty. That is fine. Pass `""` as the third arg. The script no-ops `--include-directories` in that case.
 
 ## Step 2: Detect Mode
 
@@ -156,7 +156,7 @@ fi
 
 This commit context will be embedded in the Gemini prompt alongside the planning doc.
 
-Note: If the user committed fixes or unrelated work after the implementation, the range will be slightly noisy, acceptable, the Architect should stay focused on what the planning doc describes.
+Note: If the user committed fixes or unrelated work after the implementation, the range will be slightly noisy, acceptable. The Architect should stay focused on what the planning doc describes.
 
 ## Step 4: Call Gemini
 
@@ -184,7 +184,7 @@ The script accepts the prompt in two forms:
   mistake, inside the scripts themselves, caused 37% of all review-panel
   failures from 2026-07-13 to 08-03.
 
-`$EXTRA_DIRS` is the variable from Step 1.5. Pass `""` when empty, the script no-ops `--include-directories` for empty input. Use the file-based form whenever the prompt contains conversation history, code blocks, or any character that bash would have to escape.
+`$EXTRA_DIRS` is the variable from Step 1.5. Pass `""` when empty: the script no-ops `--include-directories` for empty input. Use the file-based form whenever the prompt contains conversation history, code blocks, or any character that bash would have to escape.
 
 **Note on the historical `Not enough arguments following: p` failure:** This is gemini's CLI parser rejecting the prompt because the prompt starts with `-` characters (e.g. `--- CONVERSATION SO FAR ---`). Gemini parses the leading `--` as the start of the next flag, leaving `-p`/`--prompt` with no value. The script now uses `--prompt="$PROMPT"` (equals form) which is unambiguously a single argument regardless of leading dashes, so this failure mode is closed at the script level. You no longer need to worry about leading-dash content in prompts.
 
@@ -222,7 +222,7 @@ Here is the commit log and diff summary since the last release tag:
 
 Your job is to audit whether the implementation actually delivered what the design specified.
 
-**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section of the planning doc phase by phase, bullet by bullet. For every bullet point, verify it was actually implemented by reading the code. A bullet that says "add X to Y" means read Y and confirm X is there. Do not assume a bullet was done because related work was done. Cross-crate wiring steps, config loading hooks, daemon integration points, and IPC registrations are the most commonly skipped, check these explicitly.
+**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section of the planning doc phase by phase, bullet by bullet. For every bullet point, verify it was actually implemented by reading the code. A bullet that says "add X to Y" means read Y and confirm X is there. Do not assume a bullet was done because related work was done. Cross-crate wiring steps, config loading hooks, daemon integration points, and IPC registrations are the most commonly skipped. Check these explicitly.
 
 Identify:
 1. **Completeness gaps**: every bullet in the Implementation Plan that was not implemented or was only partially implemented. This is the primary finding. Name the exact bullet and the file/function where the implementation is missing.
@@ -230,7 +230,7 @@ Identify:
 3. Implementation decisions that deviate from the spec, intentional or not
 4. Code patterns that contradict the design's stated approach
 5. Anything skipped, quietly deferred, or changed without acknowledgment
-6. **Behavioral regressions, a first-class finding, not a sub-case of deviation.** For every commit that changes runtime behavior, ask what a user could observe that changed against the PREVIOUS release: an input, command, config, or ottofile that was accepted or produced result A before, and now errors, hangs, or produces result B. Two failure shapes to hunt specifically: (a) a commit message that claims to fix a CLASS ("every X", "all Y forms", "handles Z") but fixes one instance, name the cases in the class still broken; (b) a change that fixes one phase's target but is reached by another, unrelated code path the phase never touched (a converter that still emits what a new loader rejects, a default that another caller reads). The planning doc's stated behavior changes are the ALLOWED set; anything a user could have relied on that changed and is NOT called out there is a regression. For each, emit a concrete differential probe on its own line, prefixed `PROBE:`, the exact command or input, what you believe the previous release did, and what the current tree does, so it can actually be run.
+6. **Behavioral regressions, a first-class finding, not a sub-case of deviation.** For every commit that changes runtime behavior, ask what a user could observe that changed against the PREVIOUS release: an input, command, config, or ottofile that was accepted or produced result A before, and now errors, hangs, or produces result B. Two failure shapes to hunt specifically: (a) a commit message that claims to fix a CLASS ("every X", "all Y forms", "handles Z") but fixes one instance: name the cases in the class still broken; (b) a change that fixes one phase's target but is reached by another, unrelated code path the phase never touched (a converter that still emits what a new loader rejects, a default that another caller reads). The planning doc's stated behavior changes are the ALLOWED set; anything a user could have relied on that changed and is NOT called out there is a regression. For each, emit a concrete differential probe on its own line, prefixed `PROBE:`, the exact command or input, what you believe the previous release did, and what the current tree does, so it can actually be run.
 
 Be specific. Reference exact design sections and cross-check against the actual commits and code.
 Do not praise without cause.
@@ -245,7 +245,7 @@ The implementation is COMPLETE. Commit context since last tag:
 
 <git log + diff stat output from Step 3>
 
-**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section phase by phase, bullet by bullet. For every bullet, verify it was actually implemented by reading the code. Cross-crate wiring, config loading, and daemon integration points are the most commonly skipped, check these explicitly.
+**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section phase by phase, bullet by bullet. For every bullet, verify it was actually implemented by reading the code. Cross-crate wiring, config loading, and daemon integration points are the most commonly skipped. Check these explicitly.
 
 Be specific. Cross-check the design against what was actually committed.
 ```
@@ -259,7 +259,7 @@ Display the response as:
 
 ## Step 4.5: For Mode 2: Run the differential probes (Claude, not the Architect)
 
-The Architect is read-only and workspace-jailed: it reasons about behavior from the code, it never runs the binary. That is exactly the gap that lets a behavioral regression through a clean planning-doc audit, the code matched the doc, but diverged from the previous release. You are not sandboxed, so you close it.
+The Architect is read-only and workspace-jailed: it reasons about behavior from the code, it never runs the binary. That is exactly the gap that lets a behavioral regression through a clean planning-doc audit: the code matched the doc, but diverged from the previous release. You are not sandboxed, so you close it.
 
 For every `PROBE:` the Architect emitted, and every behavior-changing commit in the range that it did NOT probe, actually run it both ways:
 
@@ -267,7 +267,7 @@ For every `PROBE:` the Architect emitted, and every behavior-changing commit in 
 - Get the previous-release binary: the installed one is usually it (`which <tool>`, confirm with `<tool> --version` against `$PREV_TAG`); otherwise `git worktree add <tmp> $PREV_TAG` and build there. Never compare the new tree against itself.
 - Run the probe against both binaries and capture both outputs verbatim.
 
-Report under `[CLAUDE]`: a difference the planning doc does not call out is a confirmed regression, show the command and both outputs. A probe that behaves identically is a cleared suspicion, worth one line. This step, not the reading, is what catches the class: in the 2026-09-03 audit of otto PR #3, three of four regressions were invisible to every read-only reviewer and fell out of the first old-vs-new run. Running a read-only probe is verification, not fixing, it does not violate the "do not act on findings" rule below.
+Report under `[CLAUDE]`: a difference the planning doc does not call out is a confirmed regression: show the command and both outputs. A probe that behaves identically is a cleared suspicion, worth one line. This step, not the reading, is what catches the class: in the 2026-09-03 audit of otto PR #3, three of four regressions were invisible to every read-only reviewer and fell out of the first old-vs-new run. Running a read-only probe is verification, not fixing: it does not violate the "do not act on findings" rule below.
 
 ## Step 5: Claude's Response
 
@@ -360,12 +360,12 @@ Ask the user if they want to append this summary to the planning doc's Open Ques
 - If the doc path doesn't exist: stop and ask the user for the correct path
 - If no planning doc found in `docs/plan/` or `docs/design/`: ask the user to provide the path explicitly
 - If Gemini returns an empty or error response: show the raw output and ask the user how to proceed
-- Never fabricate an Architect response, only display what Gemini actually returns
+- Never fabricate an Architect response: only display what Gemini actually returns
 
 ## What Claude Should NOT Do During This Skill
 
-- **Do not construct a `gemini` command directly, always use `~/.claude/skills/architect/script.sh`.** This is the most common failure mode. If a prompt is too long to inline as a string, write it to `${TMPDIR:-/tmp}/architect-prompt*.txt` (never bare `/tmp`, which the sandbox mounts read-only) and pass the file path as arg 2, the script reads it. There is no situation where bypassing the script is correct. If you find yourself typing `gemini -p ...` in a Bash call, stop.
+- **Do not construct a `gemini` command directly: always use `~/.claude/skills/architect/script.sh`.** This is the most common failure mode. If a prompt is too long to inline as a string, write it to `${TMPDIR:-/tmp}/architect-prompt*.txt` (never bare `/tmp`, which the sandbox mounts read-only) and pass the file path as arg 2: the script reads it. There is no situation where bypassing the script is correct. If you find yourself typing `gemini -p ...` in a Bash call, stop.
 - Do not modify the planning doc unless explicitly asked after the consultation
 - Do not resolve open questions on behalf of the Architect, surface them
-- Do not pretend to be the Architect, keep Claude and Architect voices clearly separated
-- Do not start implementing, fixing, or acting on any finding, the consultation is advisory only; the user decides what happens next
+- Do not pretend to be the Architect: keep Claude and Architect voices clearly separated
+- Do not start implementing, fixing, or acting on any finding: the consultation is advisory only; the user decides what happens next

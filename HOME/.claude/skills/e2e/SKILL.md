@@ -43,7 +43,7 @@ pgrep -af 'loopr.*daemon' | head
 ~/.cargo/bin/loopr -C <its-target> daemon stop || true
 ```
 
-Never `kill -9` a daemon as a first step, `daemon stop` SIGTERMs and escalates to SIGKILL after 3s on its own.
+Never `kill -9` a daemon as a first step: `daemon stop` SIGTERMs and escalates to SIGKILL after 3s on its own.
 
 ### 2. Launch the run in the background
 
@@ -54,7 +54,7 @@ mkdir -p /tmp/loopr && \
 
 Use Bash with `run_in_background: true`. Default timeout per target is 900s; override with `--timeout`.
 
-`--build` refreshes the installed binary from this workspace before running, keep it on by default. Drop it ONLY when the user explicitly wants to exercise the already-installed binary:
+`--build` refreshes the installed binary from this workspace before running: keep it on by default. Drop it ONLY when the user explicitly wants to exercise the already-installed binary:
 
 ```bash
 ~/repos/scottidler/loopr/v5/bin/e2e <TARGET>
@@ -66,7 +66,7 @@ Use Bash with `run_in_background: true`. Default timeout per target is 900s; ove
 readlink -f /tmp/loopr/e2e/<TARGET>/latest
 ```
 
-The resolved path must contain today's timestamp (e.g. `20260424-203500`). Report this path so it's visible in the conversation, it is the ground truth for everything below.
+The resolved path must contain today's timestamp (e.g. `20260424-203500`). Report this path so it's visible in the conversation: it is the ground truth for everything below.
 
 If `latest` still points at a stale timestamp, the script hasn't reached `ln -sfn` yet. Wait a few seconds and retry. Do not proceed until the symlink resolves to the new run dir.
 
@@ -86,7 +86,7 @@ FANOUT="${XDG}/session-fanout.log"       # human-readable, level-filtered
 ```
 
 Both files are required:
-- `events.log` is JSON-per-line with full span ancestry, use it for retrospective analysis (`grep` by span name + JSON field).
+- `events.log` is JSON-per-line with full span ancestry: use it for retrospective analysis (`grep` by span name + JSON field).
 - `session-fanout.log` is human-formatted, better for live tailing.
 
 Neither lives under `<run>/.loopr/runs/`. That dir does not exist; the target-local `.loopr/` only holds runtime state (socket, daemon.pid, daemon.process-id, taskstore, worktrees, active-session pointer).
@@ -159,7 +159,7 @@ Every non-trivial function in every crate touched by a run carries `#[tracing::i
 
 | Span | Fields | Meaning |
 |------|--------|---------|
-| `agents.lifeguard.check_action` | `action_hash`, `action_count`, `max_repeat` | Lifeguard sees each agent action; if `action_count >= max_repeat` for the same `action_hash`, the agent is escalated. **Same-action-3-times** failures are now identifiable, grep `action_hash=<hex>` to see exactly which action looped. |
+| `agents.lifeguard.check_action` | `action_hash`, `action_count`, `max_repeat` | Lifeguard sees each agent action; if `action_count >= max_repeat` for the same `action_hash`, the agent is escalated. **Same-action-3-times** failures are now identifiable: grep `action_hash=<hex>` to see exactly which action looped. |
 
 **Agents (the per-iteration story):**
 
@@ -181,7 +181,7 @@ Every non-trivial function in every crate touched by a run carries `#[tracing::i
 
 | Span | Fields | Meaning |
 |------|--------|---------|
-| `decomposer.decompose` | `plan_id`, `goal_len`, post-record `child_count`, `outcome` | Top-level decomposition span. **Outcomes:** `ok`, `cycle_detected`, `llm_failed`, `workspace_scan_failed`, `parse_failed`. Read the outcome field first, it tells you which branch failed. |
+| `decomposer.decompose` | `plan_id`, `goal_len`, post-record `child_count`, `outcome` | Top-level decomposition span. **Outcomes:** `ok`, `cycle_detected`, `llm_failed`, `workspace_scan_failed`, `parse_failed`. Read the outcome field first: it tells you which branch failed. |
 | `decomposer.try_llm_once` | `system_chars`, `user_chars` | The LLM call. err line carries the model error. |
 | `decomposer.detect_cycles` | `node_count` | If outcome is `cycle_detected`, this span fired and the err details which Works form the cycle. |
 | `decomposer.collect_workspace_tree` | `target`, post-record `tree_chars` | Reads the target repo's file tree for the system prompt. |

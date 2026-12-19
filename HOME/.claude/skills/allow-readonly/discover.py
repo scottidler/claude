@@ -204,7 +204,7 @@ def main():
     print(f"\n=== candidate allow rules ({len(rules)}) ===")
     print("\n".join(rules))
     if amb and not args.include_ambiguous:
-        print(f"\n# {len(amb)} ambiguous token(s) NOT included above, review with the user,")
+        print(f"\n# {len(amb)} ambiguous token(s) NOT included above: review with the user,")
         print(f"# then re-run with --include-ambiguous to fold in the approved ones.")
 
 

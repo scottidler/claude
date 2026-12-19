@@ -60,13 +60,13 @@ Full flag reference: `scripts/run-via.sh --help`.
 ## codex sandbox levels: ask before escalating
 
 `codex sandbox` defaults to **read-only, no network, no writes anywhere** (verified:
-even writing to `/tmp` fails). That's the safe default, use it for anything that
+even writing to `/tmp` fails). That's the safe default: use it for anything that
 only reads or inspects (tests that don't need to write, linters, `--version`
 checks, diagnostics).
 
 If the command needs to write files, add `--write` (`sandbox_mode=workspace-write`;
 writes allowed under the cwd, network still blocked). If it needs network too,
-that requires `--danger-full-access`, which removes sandboxing entirely, **always
+that requires `--danger-full-access`, which removes sandboxing entirely: **always
 confirm with the user before passing this flag**; don't infer that a command needs
 full access just because it failed under a lighter mode without checking first
 whether `--write` alone would have been enough.
@@ -75,7 +75,7 @@ whether `--write` alone would have been enough.
 
 `--script <path>` runs a script file (executed directly if it's executable,
 otherwise via `bash <path>`); anything after `--` runs as a literal command with
-its own arguments. Don't mix the two in one call, pick whichever matches what the
+its own arguments. Don't mix the two in one call: pick whichever matches what the
 user handed you.
 
 ## Reading back the result

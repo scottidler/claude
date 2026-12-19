@@ -60,7 +60,7 @@ shell skips. Always use the **absolute path** `/Users/saidler/.local/bin/hermes`
 
 ### One-shot question (default for most requests)
 
-Prefer the installed script, it handles quoting (including apostrophes):
+Prefer the installed script: it handles quoting (including apostrophes):
 
 ```bash
 mina "what's on my calendar tomorrow?"
@@ -78,7 +78,7 @@ Relay mina's reply back to Scott. The one-shot is stateless across calls (each
 ### Interactive session (persistent conversation)
 
 The session is a long-running tmux conversation on mini.lan that survives
-detach/reattach. This is **interactive**, Claude can't drive it; tell Scott to
+detach/reattach. This is **interactive**: Claude can't drive it; tell Scott to
 run it himself in his terminal:
 
 ```bash
@@ -125,7 +125,7 @@ mini.lan → hermes → mina profile → model auth, is healthy.
 - **`Host key verification failed`** → don't blindly clear it. If the box was
   reinstalled it's benign (`ssh-keygen -R mini.lan` then reconnect); if not,
   investigate before trusting the key. A *first* connection to an unknown host
-  is the boring case, accept it.
+  is the boring case: accept it.
 - **mina answers but seems wrong/unconfigured** → check `ssh mini.lan "zsh -lc 'hermes profile show mina'"`; the profile may need `hermes -p mina setup`.
 - **`can't change option: zle` / terminal warnings** under `zsh -lic` → cosmetic
   interactive-init noise; use `zsh -lc` (login, non-interactive) for scripting.

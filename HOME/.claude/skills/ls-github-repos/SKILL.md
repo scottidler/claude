@@ -1,6 +1,6 @@
 ---
 name: ls-github-repos
-description: List repos under a GitHub org or user with filters for visibility (public/private/internal), language, and archived status. Use whenever you need to enumerate an org's repos, check whether repos are public or private, find repos by language, list archived repos, see repo creation dates, or feed a repo list into a pipeline (bulk clone, audits). ALWAYS prefer this over looping `gh api repos/...` per repo or paginating `gh repo list`, one invocation answers "which of these repos are private?" for a whole org.
+description: List repos under a GitHub org or user with filters for visibility (public/private/internal), language, and archived status. Use whenever you need to enumerate an org's repos, check whether repos are public or private, find repos by language, list archived repos, see repo creation dates, or feed a repo list into a pipeline (bulk clone, audits). ALWAYS prefer this over looping `gh api repos/...` per repo or paginating `gh repo list`. One invocation answers "which of these repos are private?" for a whole org.
 allowed-tools: Bash(ls-github-repos:*), Bash(grep:*), Bash(head:*)
 ---
 
@@ -72,7 +72,7 @@ ls-github-repos tatari-tv | while read repo; do clone "$repo"; done
 ## Gotchas
 
 - Filters compose: `--visibility private -l rust -A` works.
-- `--show-visibility` changes the line format, anchor greps on the END of the
+- `--show-visibility` changes the line format: anchor greps on the END of the
   line (`grep 'name$'`), not the start. Combined with `-a` the order is
   `date visibility org/repo`; the name is still last.
 - Archived repos are hidden unless `-A`; a "missing" repo is often just archived.

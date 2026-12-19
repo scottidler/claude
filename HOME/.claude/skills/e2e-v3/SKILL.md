@@ -82,9 +82,9 @@ Use Bash `run_in_background: true` so you can monitor while it runs.
 readlink -f /tmp/loopr/e2e/<TARGET>/latest
 ```
 
-The resolved path must contain today's date (e.g. `20260414-083559`). Report this path explicitly so it is visible to anyone monitoring the run, it establishes the ground truth for all subsequent log and data paths.
+The resolved path must contain today's date (e.g. `20260414-083559`). Report this path explicitly so it is visible to anyone monitoring the run: it establishes the ground truth for all subsequent log and data paths.
 
-If `latest` still points at an old timestamp, the symlink has not been updated yet. Wait a few seconds and retry, the script creates it during scaffold, which runs right after the build completes.
+If `latest` still points at an old timestamp, the symlink has not been updated yet. Wait a few seconds and retry: the script creates it during scaffold, which runs right after the build completes.
 
 **Do not proceed to step 4 until you have confirmed the symlink resolves to the correct new run directory.**
 
@@ -104,7 +104,7 @@ tail -20 /tmp/loopr/e2e-output.log
 tail -50 ~/.local/share/loopr/sessions/latest/loopr.log
 ```
 
-Note: `/tmp/loopr/e2e/<TARGET>/latest/daemon.log` exists but is always 0 bytes, ignore it.
+Note: `/tmp/loopr/e2e/<TARGET>/latest/daemon.log` exists but is always 0 bytes: ignore it.
 
 **Agent sessions:**
 ```bash
@@ -223,7 +223,7 @@ To gather the files:
 find /tmp/loopr/e2e/<TARGET>/latest/docs/loopr/ -name "*.md" 2>/dev/null | sort
 ```
 
-Read each file (use Read tool, not cat) and extract the frontmatter fields needed to build the tree. Assemble the full hierarchy before printing, do not print a flat list.
+Read each file (use Read tool, not cat) and extract the frontmatter fields needed to build the tree. Assemble the full hierarchy before printing: do not print a flat list.
 
 Also check the fallback location (legacy, may be empty):
 ```bash

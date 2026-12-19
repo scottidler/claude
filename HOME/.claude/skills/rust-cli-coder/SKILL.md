@@ -625,12 +625,12 @@ See the `/plan:release` skill.
 
 ## What NOT to Do
 
-- ❌ Don't use `anyhow`, use `eyre` for CLIs
+- ❌ Don't use `anyhow`: use `eyre` for CLIs
 - ❌ Don't use `.unwrap()` in production
 - ❌ Don't hardcode dependency versions
-- ❌ Don't use `cargo new`, use `scaffold`
-- ❌ Don't use `dyn` for dependency injection, use generics
-- ❌ Don't test clap parsing, test Config validation
+- ❌ Don't use `cargo new`: use `scaffold`
+- ❌ Don't use `dyn` for dependency injection: use generics
+- ❌ Don't test clap parsing: test Config validation
 - ❌ Don't write E2E tests for every code path
 - ❌ Don't call `process::exit` in library code
 - ❌ Don't print to stdout/stderr from core logic

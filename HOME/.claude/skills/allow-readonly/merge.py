@@ -34,7 +34,7 @@ def main():
 
     incoming = [ln.strip() for ln in sys.stdin if ln.strip()]
     if not incoming:
-        sys.exit("merge.py: no rules on stdin, nothing to do.")
+        sys.exit("merge.py: no rules on stdin: nothing to do.")
 
     with open(path) as f:
         data = json.load(f)

@@ -77,6 +77,6 @@ while IFS= read -r p; do
 done <<< "$paths"
 
 if [[ "$found" -eq 0 ]]; then
-    echo "      # no SKILL.md found, this does not look like a skills repo"
+    echo "      # no SKILL.md found: this does not look like a skills repo"
 fi
 echo "# discovered $found skill(s)"

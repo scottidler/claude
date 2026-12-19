@@ -92,7 +92,7 @@ indicated they follow them.
 | Right model for the job | Haiku for sub-agents/lookups, Sonnet for coding, Opus for architecture only | Check settings.json `model` field; flag if Opus is set as default |
 
 Check settings.json for a `model` field. If it's set to `claude-opus-*`
-as the default, flag it, Opus should be reserved for architecture, not
+as the default, flag it: Opus should be reserved for architecture, not
 everyday use.
 
 ## Score and Report

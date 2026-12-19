@@ -23,7 +23,7 @@ Two Google accounts, selected by the config dir env var
   - config dir `~/.config/gws/home`; uses `GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND=file`
 
 Notes:
-- Bare `gws` always means **work**, never assume it's home; use `gws-home` explicitly.
+- Bare `gws` always means **work**: never assume it's home; use `gws-home` explicitly.
 - Tokens are **per-machine** (not synced/committed). A new machine re-auths via
   `gws auth login`; the OAuth client (`client_secret.json`) is the only reusable bit.
 - Headless/SSH login: `gws auth login` prints a URL and serves the OAuth redirect on

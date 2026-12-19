@@ -521,13 +521,13 @@ def process_data(data: list[dict], limit: int | None = None) -> list[str]:
 
 ## What NOT to Do
 
-- ❌ Don't use pip directly, use `uv`
-- ❌ Don't use poetry/pipenv, use `uv`
-- ❌ Don't use black/isort/flake8 separately, use `ruff`
-- ❌ Don't use `Optional[X]`, use `X | None`
-- ❌ Don't use `List`, `Dict` from typing, use `list`, `dict`
-- ❌ Don't use bare `except:`, catch specific exceptions
-- ❌ Don't skip type hints, always annotate
-- ❌ Don't run raw pytest/ruff, use `uv run` or `otto`
-- ❌ Don't use XML for configuration, use YAML or JSON
+- ❌ Don't use pip directly: use `uv`
+- ❌ Don't use poetry/pipenv: use `uv`
+- ❌ Don't use black/isort/flake8 separately: use `ruff`
+- ❌ Don't use `Optional[X]`: use `X | None`
+- ❌ Don't use `List`, `Dict` from typing: use `list`, `dict`
+- ❌ Don't use bare `except:`: catch specific exceptions
+- ❌ Don't skip type hints: always annotate
+- ❌ Don't run raw pytest/ruff: use `uv run` or `otto`
+- ❌ Don't use XML for configuration: use YAML or JSON
 

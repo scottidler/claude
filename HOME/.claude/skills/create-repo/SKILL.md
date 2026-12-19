@@ -1,6 +1,6 @@
 ---
 name: create-repo
-description: Create a new GitHub repo with a first commit (README + language .gitignore, optional LICENSE) via gh, then clone it locally with the clone tool. This replaces the manual GitHub-UI "create repository" click. Use whenever the user wants to make/create/start a new GitHub repo, spin up a new project, or says "create a repo", "new repo", "make me a repo on github" for either their personal account (scottidler) or work org (tatari-tv). Trigger even if they don't name gh or clone, this is the path for going from nothing to a cloned, ready-to-work repo.
+description: Create a new GitHub repo with a first commit (README + language .gitignore, optional LICENSE) via gh, then clone it locally with the clone tool. This replaces the manual GitHub-UI "create repository" click. Use whenever the user wants to make/create/start a new GitHub repo, spin up a new project, or says "create a repo", "new repo", "make me a repo on github" for either their personal account (scottidler) or work org (tatari-tv). Trigger even if they don't name gh or clone. This is the path for going from nothing to a cloned, ready-to-work repo.
 user-invocable: true
 allowed-tools: Bash(env:*), Bash(gh:*), Bash(clone:*), Bash(cd:*), Bash(ls:*), Bash(git:*)
 ---
@@ -43,7 +43,7 @@ This is the same owner→identity rule `clone` uses (`[org.tatari-tv]` vs `[org.
 
 ### 2. Resolve visibility
 
-Apply the per-domain default from the table above unless the user passed `--public` or `--private`, which always wins. Map the result to the `--public` or `--private` flag on `gh repo create`. (A flag is required, `gh` has no "inherit" option, so the skill always passes exactly one.)
+Apply the per-domain default from the table above unless the user passed `--public` or `--private`, which always wins. Map the result to the `--public` or `--private` flag on `gh repo create`. (A flag is required: `gh` has no "inherit" option, so the skill always passes exactly one.)
 
 ### 3. Create the repo with its first commit
 
@@ -62,7 +62,7 @@ The `env GH_TOKEN="$TOKEN"` prefix is **load-bearing**: an ambient `GH_TOKEN` is
 
 ### 4. Clone it with the `clone` tool
 
-**NOTE:** `clone` is a custom tool (`~/.cargo/bin/clone`, also exposed as a shell function), **not** `git clone`. It picks the org-specific SSH key from `~/.config/clone/clone.cfg` (home key for `scottidler`, work key for `tatari-tv`). Git commit identity + signing key resolve automatically from `~/.gitconfig` and the `includeIf` work override, nothing to set per-repo. Always run it from `~/repos`.
+**NOTE:** `clone` is a custom tool (`~/.cargo/bin/clone`, also exposed as a shell function), **not** `git clone`. It picks the org-specific SSH key from `~/.config/clone/clone.cfg` (home key for `scottidler`, work key for `tatari-tv`). Git commit identity + signing key resolve automatically from `~/.gitconfig` and the `includeIf` work override: nothing to set per-repo. Always run it from `~/repos`.
 
 ```bash
 cd ~/repos && clone <owner>/<name>

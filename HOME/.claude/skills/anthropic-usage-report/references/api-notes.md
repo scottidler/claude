@@ -11,9 +11,9 @@ Anthropic has two separate org-level reporting APIs. Don't confuse them.
 | Breakdown | Per API key / workspace | **Per individual user** (`actor.user_id`/`email`/`name`) |
 | Covers | Claude Platform (developer API) usage/cost | Claude Enterprise (claude.ai) engagement, adoption, usage, cost across chat/Claude Code/Cowork/etc. |
 
-This skill's script (`pull-usage-report.py`) targets the **Analytics API**, it's the only one of the two that breaks usage down per enterprise user, which is what "enterprise report key" and "per every enterprise user" point to.
+This skill's script (`pull-usage-report.py`) targets the **Analytics API**: it's the only one of the two that breaks usage down per enterprise user, which is what "enterprise report key" and "per every enterprise user" point to.
 
-The two APIs' keys are **not interchangeable**, an Admin key 403s on `/analytics/*` and vice versa.
+The two APIs' keys are **not interchangeable**: an Admin key 403s on `/analytics/*` and vice versa.
 
 ## Endpoints used
 
@@ -42,7 +42,7 @@ anthropic-version: 2023-06-01
 
 ## Pagination
 
-Cursor-based (`has_more` / `next_page`). **Cursors are bound to the exact query that issued them**, changing any filter/group_by/date-range param mid-sequence while reusing an old cursor returns 400. The script always issues a fresh cursor chain per date window, so this doesn't come up in normal use.
+Cursor-based (`has_more` / `next_page`). **Cursors are bound to the exact query that issued them**: changing any filter/group_by/date-range param mid-sequence while reusing an old cursor returns 400. The script always issues a fresh cursor chain per date window, so this doesn't come up in normal use.
 
 **`limit` is hard-capped for `usage`/`cost` (confirmed by live testing 2026-07, undocumented by Anthropic):** these two org-wide, time-bucketed endpoints reject `limit` above the bucket-width's max bucket count, `31` for `bucket_width=1d`, `168` for `1h`, `1440` for `1m`, with `HTTP 400 invalid_request_error: "limit must be at most 31 for bucket_width=\"1d\""`. This applies even to `cost_report`, which never accepts `bucket_width` as a request param, it buckets daily server-side regardless, so the `1d`/31 cap always applies there. `user-usage`/`user-cost` are **not** subject to this, they return one row per user for the whole queried window (not one row per bucket), so a `limit` of 1000+ works fine. The script auto-clamps and warns on stderr rather than erroring.
 
@@ -51,7 +51,7 @@ Cursor-based (`has_more` / `next_page`). **Cursors are bound to the exact query 
 Confirmed by live testing 2026-07, not documented by Anthropic:
 
 - **`user-usage` / `user-cost`**: each item in `data[]` is already a flat row, one per user, with token/cost fields directly on it.
-- **`usage` / `cost`**: each item in `data[]` is a **time-bucket wrapper**, `{starting_at, ending_at, results: [...]}`, where `results[]` holds the actual per-group (e.g. per-model) breakdown rows. The top-level item is *not* itself a usable data row. The bundled script expands `results[]` into flat rows (merging in the bucket's `starting_at`/`ending_at`) so JSON and CSV output are consistent across all four report types, don't skip this expansion if reimplementing against these two endpoints directly.
+- **`usage` / `cost`**: each item in `data[]` is a **time-bucket wrapper**, `{starting_at, ending_at, results: [...]}`, where `results[]` holds the actual per-group (e.g. per-model) breakdown rows. The top-level item is *not* itself a usable data row. The bundled script expands `results[]` into flat rows (merging in the bucket's `starting_at`/`ending_at`) so JSON and CSV output are consistent across all four report types. Don't skip this expansion if reimplementing against these two endpoints directly.
 
 ## Rate limit
 

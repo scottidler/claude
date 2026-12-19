@@ -43,9 +43,9 @@ The Staff Engineer persona is defined in `persona.md` colocated with this skill 
 ### Why codex, and how it differs from `/architect`
 
 `script.sh` runs `codex exec -s read-only`. That is a **read-only sandbox**, not a workspace jail: codex can run real shell commands (`rg`, `git log`, `git blame`, `sed`, `find`) and read **any file on disk**, but cannot write. Practical consequences vs the Gemini-based `/architect`:
-- **No cross-repo jail.** Codex reads referenced repos by absolute path directly, `--dirs` is only a hint, not a sandbox boundary.
+- **No cross-repo jail.** Codex reads referenced repos by absolute path directly: `--dirs` is only a hint, not a sandbox boundary.
 - **No ripgrep/shell limitations.** Codex actually executes `rg` and `git`, so "X is missing / zero instances" is far more trustworthy than the Architect's equivalent (still spot-check anything surprising).
-- **It cannot run anything that writes** (tests that create files, builds), read-only blocks that by design. That is correct for a reviewer.
+- **It cannot run anything that writes** (tests that create files, builds): read-only blocks that by design. That is correct for a reviewer.
 
 See `notes.md` for operating notes and the few real caveats.
 
@@ -145,7 +145,7 @@ The script accepts the prompt in two forms:
   mistake, inside the scripts themselves, caused 37% of all review-panel
   failures from 2026-07-13 to 08-03.
 
-Pass `""` as the third arg when there are no reference paths. The planning doc is piped to codex on stdin and appears to the reviewer as a `<stdin>` block, prompts may refer to "the planning doc provided on stdin."
+Pass `""` as the third arg when there are no reference paths. The planning doc is piped to codex on stdin and appears to the reviewer as a `<stdin>` block: prompts may refer to "the planning doc provided on stdin."
 
 ### Mode 1: Design Review (default prompt):
 
@@ -180,7 +180,7 @@ Here is the commit log and diff summary since the last release tag:
 
 Your job is to audit whether the implementation actually delivered what the design specified.
 
-**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section of the planning doc phase by phase, bullet by bullet. For every bullet, verify it was actually implemented by reading the code, run rg to find the symbol, read the file, confirm the wiring. A bullet that says "add X to Y" means read Y and confirm X is there. Do not assume a bullet was done because related work was done. Cross-module wiring, config loading/deserialization hooks, daemon/service integration points, and registration steps are the most commonly skipped, check these explicitly.
+**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section of the planning doc phase by phase, bullet by bullet. For every bullet, verify it was actually implemented by reading the code: run rg to find the symbol, read the file, confirm the wiring. A bullet that says "add X to Y" means read Y and confirm X is there. Do not assume a bullet was done because related work was done. Cross-module wiring, config loading/deserialization hooks, daemon/service integration points, and registration steps are the most commonly skipped. Check these explicitly.
 
 Identify:
 1. **Completeness gaps**: every Implementation Plan bullet not implemented or only partially implemented. This is the primary finding. Name the exact bullet and the file/function where the implementation is missing.
@@ -188,7 +188,7 @@ Identify:
 3. Implementation decisions that deviate from the spec, intentional or not
 4. Code patterns that contradict the design's stated approach, and any correctness/operability risk in what was built
 5. Anything skipped, quietly deferred, or changed without acknowledgment
-6. **Behavioral regressions, a first-class finding, and the one you are best placed to catch.** You have git in the read-only sandbox: for every commit that changes runtime behavior, read the PRE-change version of the touched function with `git show <PREV_TAG>:<path>` (or `git show <commit>^:<path>`) and compare it to the current one. Identify any input, command, config, or file that was accepted or produced result A before and now errors, hangs, or produces result B. Two shapes to hunt specifically: (a) a commit message claiming to fix a CLASS ("every X", "all Y forms", "handles Z") that fixes one instance, name the cases in the class still broken; (b) a change whose target is reached by an unrelated code path the phase never touched (a converter still emitting what a new loader rejects; a default another caller reads). The planning doc's stated behavior changes are the ALLOWED set; anything a user could have relied on that changed and is NOT called out there is a regression. For each, emit a concrete differential probe on its own line, prefixed `PROBE:`, the exact command or input, what the previous release did (quote the base-version code you read), and what the current tree does.
+6. **Behavioral regressions, a first-class finding, and the one you are best placed to catch.** You have git in the read-only sandbox: for every commit that changes runtime behavior, read the PRE-change version of the touched function with `git show <PREV_TAG>:<path>` (or `git show <commit>^:<path>`) and compare it to the current one. Identify any input, command, config, or file that was accepted or produced result A before and now errors, hangs, or produces result B. Two shapes to hunt specifically: (a) a commit message claiming to fix a CLASS ("every X", "all Y forms", "handles Z") that fixes one instance: name the cases in the class still broken; (b) a change whose target is reached by an unrelated code path the phase never touched (a converter still emitting what a new loader rejects; a default another caller reads). The planning doc's stated behavior changes are the ALLOWED set; anything a user could have relied on that changed and is NOT called out there is a regression. For each, emit a concrete differential probe on its own line, prefixed `PROBE:`, the exact command or input, what the previous release did (quote the base-version code you read), and what the current tree does.
 
 Be specific. Cite exact design sections and cross-check against the actual commits and code (rg/git/read). Report what you verified and how. Do not praise without cause.
 ```
@@ -202,7 +202,7 @@ The implementation is COMPLETE. Commit context since last tag:
 
 <git log + diff stat output from Step 3>
 
-**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section phase by phase, bullet by bullet, and verify each against the actual code (rg/read). Cross-module wiring, config loading, and integration points are the most commonly skipped, check these explicitly. Cite files and lines for what you verified.
+**COMPLETENESS IS REQUIRED.** Walk the Implementation Plan section phase by phase, bullet by bullet, and verify each against the actual code (rg/read). Cross-module wiring, config loading, and integration points are the most commonly skipped. Check these explicitly. Cite files and lines for what you verified.
 ```
 
 Display the response as:
@@ -222,7 +222,7 @@ For every `PROBE:` the Staff Engineer emitted, and every behavior-changing commi
 - Get the previous-release binary: usually the installed one (`which <tool>`, confirm `<tool> --version` against `$PREV_TAG`); otherwise `git worktree add <tmp> $PREV_TAG` and build there. Never compare the new tree against itself.
 - Run the probe against both binaries and capture both outputs verbatim.
 
-Report under `[CLAUDE]`: a difference the planning doc does not call out is a confirmed regression, show the command and both outputs. A probe that behaves identically is a cleared suspicion, worth one line. This step, not the reading, is what catches the class: in the 2026-09-03 audit of otto PR #3, three of four regressions were invisible to every read-only reviewer and fell out of the first old-vs-new run. Running a read-only probe is verification, not fixing, it does not violate the "do not act on findings" rule below.
+Report under `[CLAUDE]`: a difference the planning doc does not call out is a confirmed regression: show the command and both outputs. A probe that behaves identically is a cleared suspicion, worth one line. This step, not the reading, is what catches the class: in the 2026-09-03 audit of otto PR #3, three of four regressions were invisible to every read-only reviewer and fell out of the first old-vs-new run. Running a read-only probe is verification, not fixing: it does not violate the "do not act on findings" rule below.
 
 ## Step 5: Claude's Response
 
@@ -255,7 +255,7 @@ What would you like to explore further? You can:
 - Ask me (Claude) to dig into something before bringing it back to the Staff Engineer
 ```
 
-**When the user provides a follow-up**, embed the full conversation history in the next Codex call. Reuse the same `$EXTRA_DIRS`. **Always use the file-based prompt form for follow-ups**, the prompt contains prior output and the user's words, which can include quotes, backticks, and shell metacharacters.
+**When the user provides a follow-up**, embed the full conversation history in the next Codex call. Reuse the same `$EXTRA_DIRS`. **Always use the file-based prompt form for follow-ups**: the prompt contains prior output and the user's words, which can include quotes, backticks, and shell metacharacters.
 
 ```bash
 ROUND=<N>
@@ -305,13 +305,13 @@ Ask the user if they want to append this summary to the planning doc's Open Ques
 - If `codex` is not found: it must be installed (`npm install -g @openai/codex` or the user's usual install path); verify with `codex --version`
 - If the doc path doesn't exist: stop and ask the user for the correct path
 - If no planning doc found in `docs/plan/` or `docs/design/`: ask the user to provide the path explicitly
-- If the script exits non-zero: it prints the full codex trace to stderr, show that and ask the user how to proceed
-- Never fabricate a Staff Engineer response, only display what codex actually returns
+- If the script exits non-zero: it prints the full codex trace to stderr: show that and ask the user how to proceed
+- Never fabricate a Staff Engineer response: only display what codex actually returns
 
 ## What Claude Should NOT Do During This Skill
 
-- **Do not construct a `codex` command directly, always use `~/.claude/skills/staff-engineer/script.sh`.** If a prompt is too long to inline, write it to `${TMPDIR:-/tmp}/staff-engineer-prompt*.txt` (never bare `/tmp`, which the sandbox mounts read-only) and pass the file path as arg 2.
+- **Do not construct a `codex` command directly: always use `~/.claude/skills/staff-engineer/script.sh`.** If a prompt is too long to inline, write it to `${TMPDIR:-/tmp}/staff-engineer-prompt*.txt` (never bare `/tmp`, which the sandbox mounts read-only) and pass the file path as arg 2.
 - Do not modify the planning doc unless explicitly asked after the consultation
 - Do not resolve open questions on behalf of the Staff Engineer, surface them
-- Do not pretend to be the Staff Engineer, keep Claude and Staff Engineer voices clearly separated
-- Do not start implementing, fixing, or acting on any finding, the consultation is advisory only; the user decides what happens next
+- Do not pretend to be the Staff Engineer: keep Claude and Staff Engineer voices clearly separated
+- Do not start implementing, fixing, or acting on any finding: the consultation is advisory only; the user decides what happens next

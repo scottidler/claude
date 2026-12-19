@@ -26,7 +26,7 @@ The user is annoyed: the whole point is one command, then done.
 
 1. **Confirm the CLI is installed and subcommand-shaped.** Run `<cli> --help`.
    If it prints a command list (a `Commands:` / `Available Commands:` /
-   `SERVICES:` section), it fits. Note whether the *top level* is parseable, a
+   `SERVICES:` section), it fits. Note whether the *top level* is parseable: a
    few CLIs (gws) print a prose blurb + JSON at the root and need the top-level
    groups seeded explicitly.
 
@@ -70,7 +70,7 @@ The user is annoyed: the whole point is one command, then done.
 5. **Also allow group-position read commands** the wildcard rule can't reach.
    The rules key off the *final verb*, so a read command that lives at the *top
    level* (e.g. `gws schema ...`, `<cli> version`) needs the wildcard in the
-   wrong slot, `Bash(gws * schema:*)` puts `*` before `schema`, not after. Add
+   wrong slot: `Bash(gws * schema:*)` puts `*` before `schema`, not after. Add
    these by hand as `Bash(<cli> schema:*)` etc. when clearly read-only.
 
 6. **Report** the added rules and the skipped (mutating + un-confirmed
