@@ -1,0 +1,43 @@
+#!/bin/bash
+# emdash-lint: fail when any tracked file carries an em dash, except the vendored
+# skill dirs below. Takes no arguments; nothing overrides EXEMPT.
+# Exit 0 clean, 1 em dash found, 2 stale EXEMPT entry or a git error.
+set -u
+
+EXEMPT=(
+  "HOME/.claude/skills/gh-stack"                     # github/gh-stack (1d7da7d)
+  "HOME/.claude/skills/grill-with-docs"              # mattpocock/skills @ f71bb97 (e9273ef)
+  "HOME/.claude/skills/diagnose"                     # mattpocock/skills @ f71bb97 (e9273ef)
+  "HOME/.claude/skills/improve-codebase-architecture" # mattpocock/skills @ f71bb97 (e9273ef)
+  "HOME/.claude/skills/zoom-out"                     # mattpocock/skills @ f71bb97 (e9273ef)
+  "HOME/.claude/skills/tdd"                          # mattpocock/skills @ f71bb97 (e9273ef)
+  "HOME/.claude/skills/bulk-classify"                # classifier.dev /skill.md verbatim (c20ce3d)
+  "HOME/.claude/skills/karpathy-guidelines"          # forrestchang/andrej-karpathy-skills @ c9a44ae
+)
+
+top=$(git rev-parse --show-toplevel) || { echo "emdash-lint: not inside a git repo" >&2; exit 2; }
+cd "$top" || exit 2
+
+specs=(.)
+for dir in "${EXEMPT[@]}"; do
+  if ! git ls-files --error-unmatch "$dir/SKILL.md" >/dev/null 2>&1; then
+    echo "emdash-lint: stale EXEMPT entry (no tracked $dir/SKILL.md): $dir" >&2
+    exit 2
+  fi
+  specs+=(":!$dir")
+done
+
+out=$(git grep -nIF $'\xe2\x80\x94' -- "${specs[@]}" 2>&1)
+rc=$?
+case $rc in
+  0)
+    printf '%s\n' "$out"
+    printf '%s line(s) with an em dash\n' "$(printf '%s\n' "$out" | wc -l)"
+    exit 1
+    ;;
+  1) exit 0 ;;
+  *)
+    printf '%s\n' "$out" >&2
+    exit 2
+    ;;
+esac
