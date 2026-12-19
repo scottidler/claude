@@ -41,9 +41,9 @@
 
 ## Phase 3: Clean skills and bin
 ### Design decisions
-- Per-site replacement, scripted by line shape then reviewed line by line against the full diff: heading, `- \`x\` — desc` bullet and file-header `name — desc` became `: `; a mid-sentence dash became `, `; a pair of dashes became commas; a dash ending a wrapped line was hand-fixed by meaning (colon, comma, `, which is`, sentence split). A dozen sites were hand-tuned afterward (e.g. `three buckets (**readonly**, ...) plus`, `Mode 1 (Design Review)`).
+- Per-site replacement, scripted by line shape then reviewed line by line against the full diff: heading, `- \`x\` <em-dash> desc` bullet and file-header `name <em-dash> desc` became `: `; a mid-sentence dash became `, `; a pair of dashes became commas; a dash ending a wrapped line was hand-fixed by meaning (colon, comma, `, which is`, sentence split). A dozen sites were hand-tuned afterward (e.g. `three buckets (**readonly**, ...) plus`, `Mode 1 (Design Review)`).
 - Frontmatter sites (every SKILL.md `description:` or other frontmatter line with a dash, including run-via and sys-heat) only got a comma or a sentence split, never `: `. The frontmatter-failure set is identical to baseline (anthropic-usage-report, cargo-install, e2e-v3, install-skills).
-- `archetype-report-template.html`: three `"—"` missing-data markers became `"n/a"`; the title, `<h1>` and one axis label became `: `.
+- `archetype-report-template.html`: three `"<em-dash>"` missing-data markers became `"n/a"`; the title, `<h1>` and one axis label became `: `.
 - `gen-tools`: its own literal strings only (header comment, generated-file banner, two `echo` bullet lines that now emit `` `bin`: desc ``). Run-time imported descriptions untouched.
 ### Deviations
 - None. The plan's "36 files" is 36 skills files plus `gen-tools` = 37 changed files.
