@@ -89,6 +89,16 @@ load: always
 - Use `otto ci` for full CI pipeline
 - `whitespace -r` in every lint task across all project types
 
+## Shell: Bash tool runs zsh
+
+- The Bash tool's shell is **zsh**, not bash. An unquoted `$var` is NOT split into words.
+- `for f in $files` loops once over the whole string; `ls $files` gets one argument. This fails every time.
+- Use an array: `files=(a b c); ls "${files[@]}"`.
+- Or split on purpose: `${=var}`, or `${(f)var}` (split on newlines).
+- Or pipe: `printf '%s\n' $list | xargs ls`, or `while read -r f; do ...; done`.
+- Never write bash-style `for f in $var` / `cmd $var` on a multi-word variable. Do not rediscover this by failing first.
+- Other bash-only syntax that differs in zsh: `read -a` (use `read -A`), `${!var}` (use `${(P)var}`), and arrays start at index 1.
+
 ## ToolSearch
 
 - `select:` takes **exact**, comma-separated names (`mcp__server__tool` for MCP), from the session's own deferred-tool list, never memory - not a fuzzy bare query. Harness prompts use this form: memory tools, artifact tool, `EndConversation`.
