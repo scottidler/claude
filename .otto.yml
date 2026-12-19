@@ -3,139 +3,15 @@ otto:
   tasks: [ci]
 
 tasks:
-  # Em-dash check over the touched-file lint list (rules/safety.md:17-28's pattern),
-  # plus whitespace. The list grows chunk by chunk as later phases touch more files.
-  # Grown 2026-09-13 by the implementation audit (finding M3): Phase 4 claimed
-  # every file the PR edits leaves with zero em-dashes, and five did not, because
-  # the gate never covered them. The rule is only as wide as this list.
+  # Em-dash check over every tracked file, through bin/emdash-lint. Audit finding
+  # M3 (2026-09-13): five edited files escaped the hand-kept list that used to live
+  # here, so the rule was only as wide as the list. Vendored skills are exempted
+  # inside bin/emdash-lint, not here. Plus whitespace and the checks below.
   lint:
-    help: "Em-dash check over the lint list, plus whitespace"
+    help: "Em-dash check over every tracked file via bin/emdash-lint, plus whitespace"
     bash: |
       set -e
-      FILES=(
-        HOME/.claude/CLAUDE.md
-        HOME/.claude/WHOAMI.md
-        HOME/.claude/skills/handoff/SKILL.md
-        HOME/.claude/skills/anthropic-usage-report/SKILL.md
-        HOME/.claude/skills/create-design-doc/SKILL.md
-        HOME/.claude/skills/rails/hooks/index.ts
-        HOME/.claude/skills/rails/spec/index.spec.ts
-        HOME/.claude/skills/rails/hooks/rules.ts
-        HOME/.claude/skills/rails/spec/rules.spec.ts
-        HOME/.claude/skills/rails/tests/routing.test.ts
-        HOME/.claude/skills/rails/types/index.d.ts
-        HOME/.claude/skills/voice-guard/hooks/index.ts
-        HOME/.claude/skills/voice-guard/hooks/rules.ts
-        HOME/.claude/skills/voice-guard/spec/rules.spec.ts
-        HOME/.claude/skills/voice-guard/spec/parity.spec.ts
-        HOME/.claude/skills/voice-guard/spec/phrases.spec.ts
-        HOME/.claude/skills/voice-guard/spec/emdash-cases.ts
-        HOME/.claude/skills/voice-guard/spec/phrase-cases.ts
-        HOME/.claude/skills/voice-guard/tests/voice-guard.test.ts
-        HOME/.claude/skills/voice-guard/types/index.d.ts
-        HOME/.claude/skills/session/hooks/index.ts
-        HOME/.claude/skills/session/tests/session.test.ts
-        HOME/repos/.claude/routed/git.md
-        HOME/repos/.claude/routed/marquee.md
-        HOME/repos/.claude/routed/otto.md
-        HOME/repos/.claude/refs/cli.md
-        HOME/repos/.claude/refs/process-taste.md
-        HOME/repos/.claude/rules/general.md
-        HOME/repos/.claude/rules/taste.md
-        HOME/repos/.claude/rules/pr.md
-        HOME/.claude/agents/release-driver.md
-        HOME/repos/.claude/refs/slack.md
-        .otto.yml
-        HOME/repos/.claude/rules/safety.md
-        HOME/repos/.claude/routed/voice.md
-        HOME/.pi/agent/extensions/rules/index.ts
-        HOME/repos/.claude/rules/interaction.md
-        HOME/repos/.claude/rules/secrets.md
-        HOME/repos/.claude/rules/recall.md
-        HOME/.claude/output-styles/edges.md
-        HOME/.claude/hooks/ssh-agent-check.sh
-        HOME/.claude/hooks/prose.sh
-        HOME/.claude/hooks/prose-test.sh
-        HOME/.claude/hooks/emdash.sh
-        HOME/.claude/hooks/emdash-test.sh
-        HOME/.claude/hooks/lib.sh
-        HOME/.claude/hooks/lib-test.sh
-        HOME/.claude/hooks/manifest-scope-guard.sh
-        HOME/.claude/hooks/manifest-scope-guard-test.sh
-        HOME/.claude/hooks/secret-echo-guard.sh
-        HOME/.claude/hooks/secret-echo-guard-test.sh
-        HOME/.claude/hooks/intent-guard.sh
-        HOME/.claude/hooks/intent-guard-test.sh
-        HOME/.claude/hooks/slack-post-guard.sh
-        HOME/.claude/hooks/slack-post-guard-test.sh
-        HOME/.claude/hooks/jira-ac-guard.sh
-        HOME/.claude/hooks/jira-ac-guard-test.sh
-        HOME/.claude/hooks/git-release-guard.sh
-        HOME/.claude/hooks/git-release-guard-test.sh
-        HOME/.claude/hooks/branch-name-guard.sh
-        HOME/.claude/hooks/branch-name-guard-test.sh
-        HOME/.claude/hooks/pr-title-guard.sh
-        HOME/.claude/hooks/pr-title-guard-test.sh
-        HOME/.claude/hooks/rewrite-cd-read.py
-        HOME/.claude/hooks/rewrite-cd-read-test.sh
-        HOME/.claude/hooks/hooks-preflight.sh
-        HOME/.claude/hooks/hooks-preflight-test.sh
-        HOME/.claude/hooks/user-units-check.sh
-        HOME/.claude/hooks/user-units-check-test.sh
-        HOME/.claude/hooks/hooks-resolve-lib.sh
-        HOME/.claude/hooks/shapes.sh
-        bin/hooks-resolve
-        docs/design/2026-09-13-guard-precision.md
-        docs/design/2026-09-13-guard-precision-implementation-notes.md
-        docs/design/2026-09-13-guard-precision-phase0/evidence.md
-        docs/design/2026-09-13-guard-precision-audit/synthesis.md
-        docs/design/2026-09-13-guard-precision-audit/probes.md
-        HOME/.claude/hooks/panel-round-guard.sh
-        HOME/.claude/hooks/panel-round-guard-test.sh
-        docs/design/2026-09-14-panel-round-cap.md
-        docs/design/2026-09-14-panel-round-cap-implementation-notes.md
-        docs/design/2026-09-14-panel-round-cap-phase0/evidence.md
-        HOME/.claude/agents/review-panel-notes.md
-        HOME/.claude/agents/review-panel-prompts.md
-        HOME/.claude/agents/review-panel.md
-        HOME/.claude/hooks/inline-skill-tokens.py
-        HOME/.claude/hooks/inline-skill-tokens-test.sh
-        HOME/.claude/hooks/inline/matcher.py
-        HOME/.claude/hooks/inline/tests.py
-        HOME/.claude/hooks/inline/resolve.py
-        HOME/.claude/hooks/inline/resolve_tests.py
-        HOME/.claude/hooks/inline-token-matcher-test.sh
-        HOME/.claude/hooks/inline-name-resolution-test.sh
-        HOME/.claude/skills/review-panel/SKILL.md
-        HOME/.claude/skills/how-to-execute-a-plan/SKILL.md
-        HOME/.claude/skills/bump/SKILL.md
-        HOME/.claude/skills/shipit/SKILL.md
-        HOME/.claude/skills/babysit/SKILL.md
-        HOME/.claude/bin/pr-open
-        HOME/.claude/bin/pr-open-test.sh
-        docs/design/2026-09-17-dm-resolution-and-pipeline-glue.md
-        docs/design/2026-09-17-dm-resolution-and-pipeline-glue-implementation-notes.md
-        docs/design/2026-09-17-dm-resolution-and-pipeline-glue-phase0/evidence.md
-        docs/design/2026-09-17-dm-resolution-and-pipeline-glue-phase3/evidence.md
-        manifest.yml
-        HOME/.claude/hooks/session-recall-guard.sh
-        HOME/.claude/hooks/session-recall-guard-test.sh
-        docs/design/2026-09-17-session-recall.md
-        HOME/.claude/skills/session-recall/SKILL.md
-        docs/design/2026-09-17-session-recall-implementation-notes.md
-        HOME/.claude/hooks/handoff-guard.sh
-        HOME/.claude/hooks/handoff-guard-test.sh
-        docs/design/2026-09-18-handoff-and-waiting-discipline.md
-        docs/design/2026-09-18-handoff-and-waiting-discipline-implementation-notes.md
-        HOME/.claude/skills/relocate-targets/scripts/relocate-targets
-        bin/relocate-targets-test.sh
-        bin/prose-report
-        bin/prose-report-test.sh
-      )
-      if rg -n '\x{2014}' "${FILES[@]}"; then
-        echo "Found an em dash in the lint list above."
-        exit 1
-      fi
+      bin/emdash-lint
       # Every rules/*.md and routed/*.md carries YAML frontmatter as its first
       # line (routed rules declare their triggers there). A file that loses its leading `---` (e.g.
       # a stray WORKAROUND comment reintroduced above it) still loads, but its
