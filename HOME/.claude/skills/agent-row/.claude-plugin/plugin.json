@@ -1,0 +1,10 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "agent-row",
+  "version": "0.1.0",
+  "description": "Agent panel rows that show the model: each subagent row reads `agentType [model]  label`, replacing the removed subagentStatusLine setting",
+  "author": {
+    "name": "Scott A. Idler",
+    "email": "scott.a.idler@gmail.com"
+  }
+}
