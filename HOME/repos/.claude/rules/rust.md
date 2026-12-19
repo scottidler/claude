@@ -296,11 +296,11 @@ pub fn xdg_data_dir() -> Option<PathBuf> {
   - Tight loops that would spam (per-item validation, per-record iteration) use `trace!`
   - `warn!` for recoverable failures (retry paths, skipped items, partial results)
   - `error!` / `bail!` for unrecoverable failures that propagate out
-- Guiding principle: at `debug` level the log tells the full story of a run — what entered, what was produced, what was skipped — without reading the source
+- Guiding principle: at `debug` level the log tells the full story of a run (what entered, what was produced, what was skipped) without reading the source
 
 ### Function-level instrumentation with `tracing` (when a project overrides the `log` default)
 
-- When a project uses `tracing` + `tracing-subscriber` instead of `log` + `env_logger` (multi-crate daemons, async services needing span hierarchy that survives across tasks — justify the override in the project's vision doc), use `#[tracing::instrument]` on function declarations instead of hand-rolled `debug!("fn_name: a={a}")` calls
+- When a project uses `tracing` + `tracing-subscriber` instead of `log` + `env_logger` (multi-crate daemons, async services needing span hierarchy that survives across tasks: justify the override in the project's vision doc), use `#[tracing::instrument]` on function declarations instead of hand-rolled `debug!("fn_name: a={a}")` calls
 
 Default pattern:
 
@@ -313,11 +313,11 @@ pub fn run_implementer(work: &Work, plan: &Plan, deps: &Deps<...>) -> Result<Bun
 
 Rules:
 
-1. **`skip_all` + explicit `fields(...)`, never bare `#[instrument]`** — the default captures every param via `Debug` (pulls full records, prompts, stdouts into span fields: expensive, noisy, can leak secrets); `skip_all` then list the specific fields you want
-2. **`level = "..."` matches function role** — entry-level orchestrators → `info`, per-iteration helpers → `debug`, tight-loop helpers → `trace`; the span's level gates both the span and events inside it
-3. **`%var` for `Display`, `?var` for `Debug`** — prefer `%` for types with meaningful `Display` (typed IDs, paths), `?` when only `Debug` exists
-4. **`ret` and `err` when the outcome matters** — `#[instrument(ret, err)]` logs the return at span close and auto-logs `Err` at `error!`; use on FSM transitions, store writes, external-call wrappers
-5. **Required fields by scope (project-specific)** — every function carries its scope's identifying keys as span fields so `warn!`/`error!` inside inherit them; a missing scope key forces log-reconstruction, exactly what this section prevents
+1. **`skip_all` + explicit `fields(...)`, never bare `#[instrument]`**: the default captures every param via `Debug` (pulls full records, prompts, stdouts into span fields: expensive, noisy, can leak secrets); `skip_all` then list the specific fields you want
+2. **`level = "..."` matches function role**: entry-level orchestrators → `info`, per-iteration helpers → `debug`, tight-loop helpers → `trace`; the span's level gates both the span and events inside it
+3. **`%var` for `Display`, `?var` for `Debug`**: prefer `%` for types with meaningful `Display` (typed IDs, paths), `?` when only `Debug` exists
+4. **`ret` and `err` when the outcome matters**: `#[instrument(ret, err)]` logs the return at span close and auto-logs `Err` at `error!`; use on FSM transitions, store writes, external-call wrappers
+5. **Required fields by scope (project-specific)**: every function carries its scope's identifying keys as span fields so `warn!`/`error!` inside inherit them; a missing scope key forces log-reconstruction, exactly what this section prevents
 
 - Why this matters for `warn!`/`error!`: events inside an instrumented function inherit the enclosing span's fields automatically, e.g.:
 
@@ -326,7 +326,7 @@ Rules:
 ```
 
 - The emission site doesn't restate the fields; adding a param to the `#[instrument]` attribute propagates context to every `warn!`/`error!` inside without touching call sites
-- When NOT to use `#[tracing::instrument]`: tiny pure helpers, `Drop` impls (deadlock risk if the subscriber's writer is held by a panicking thread), `impl Display`/`impl Debug` on hot types (recursion risk) — emit `tracing::debug!`/`warn!` directly with inline fields
+- When NOT to use `#[tracing::instrument]`: tiny pure helpers, `Drop` impls (deadlock risk if the subscriber's writer is held by a panicking thread), `impl Display`/`impl Debug` on hot types (recursion risk): emit `tracing::debug!`/`warn!` directly with inline fields
 
 ## Dependency Injection
 

@@ -72,7 +72,7 @@ else
   [ "$AHEAD" -gt 0 ] || die "nothing to release: HEAD == origin/$DEFAULT and tree is clean. Commit a change first."
 ```
 
-`scottidler/bump`, `src/release.rs:307` `classify_equal()` — "HEAD == origin/<default> and
+`scottidler/bump`, `src/release.rs:307` `classify_equal()`: "HEAD == origin/<default> and
 the tree is clean":
 
 ```rust
@@ -96,7 +96,7 @@ driver:
 ```console
 $ bump --no-tag                 # by hand: version commit for 2.2.1
 $ release
-RESUMING: v2.2.1 is already committed and carries no tag — tagging that version, NOT bumping past it
+RESUMING: v2.2.1 is already committed and carries no tag, tagging that version, NOT bumping past it
 ```
 
 That resume path is **by design**, not a workaround: after `bump --no-tag`, `CURVER` is
@@ -112,7 +112,7 @@ Outcome was clean: `f9882ed`, tag `v2.2.1` annotated and dereferencing to `f9882
 I reported this to Scott as: *"a real gap in your tooling: a version-only release of
 already-pushed commits is currently unreachable through either driver"*, and offered to file
 it against `bump`. He replied that the commits were from that same session. They were. The
-correct order was **commit, then `release`** — `release` does the push itself at `:267`:
+correct order was **commit, then `release`**, `release` does the push itself at `:267`:
 
 ```bash
 run "git push --no-follow-tags origin $DEFAULT"
@@ -188,7 +188,7 @@ Do not weaken it in any fix for E1.
 
 ---
 
-## Part 3: Proposal 1 (recommended) — teach `release` the landed-and-untagged state
+## Part 3: Proposal 1 (recommended), teach `release` the landed-and-untagged state
 
 **Change:** in `release`, the `else` branch at `:255`. Before `die "nothing to release"`,
 test for the specific benign state:
@@ -221,7 +221,7 @@ version and tags the same version it committed rather than bumping past it.
 
 ---
 
-## Part 4: Proposal 2 — Gate E in `git-release-guard.sh`
+## Part 4: Proposal 2, Gate E in `git-release-guard.sh`
 
 **File:** `~/repos/scottidler/claude/HOME/.claude/hooks/git-release-guard.sh` (364 lines,
 Gates A/B/C/D). Test harness beside it: `git-release-guard-test.sh` (225 lines). Add cases
@@ -237,7 +237,7 @@ unless intent is declared.
 driver. Two ways out:
 
 - **(a) Content-based, no marker.** Allow the push when the version commit is pending
-  (manifest version has no tag yet) — that state means the push IS the release's step.
+  (manifest version has no tag yet), that state means the push IS the release's step.
   Deny otherwise. Mirrors Gate B's content-based approach and needs no cooperation from
   `release`. Downside: it also allows a hand-push that happens to follow a hand `bump
   --no-tag`, which is the very sequence used as a workaround today.
@@ -278,7 +278,7 @@ Cases to cover:
 - `git push` with no refspec, on a repo whose upstream is the default branch
 - `git push origin HEAD:main`, `git push -u origin main`, `git push origin +main`
 - pushes inside heredocs and inside commit-message bodies (Gate D's existing trap)
-- a repo with no root manifest (generic, version lives in tags) — must NOT be gated
+- a repo with no root manifest (generic, version lives in tags): must NOT be gated
 - `release`'s own push, with whichever door Proposal 2 lands on
 - a push of a feature branch, which Gates B/C already own and Gate E must not double-deny
 

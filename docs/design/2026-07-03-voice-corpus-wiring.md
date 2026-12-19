@@ -2,7 +2,7 @@
 
 **Author:** Scott Idler (via Claude)
 **Date:** 2026-07-03
-**Status:** Draft — shape SUPERSEDED (see Status Update); interim wiring implemented; real automation method parked
+**Status:** Draft, shape SUPERSEDED (see Status Update); interim wiring implemented; real automation method parked
 **Review Passes Completed:** 3/5 (draft, correctness, edge-cases) + one review-panel round (findings below drove the pivot)
 
 ## Status Update (2026-07-04)
@@ -23,10 +23,10 @@ Landed (interim, done):
 - `scottidler/cowork` was NOT created (fewer repos).
 
 Parked (Scott's call, "we'll think on the real method"):
-- The **materialize automation** (a `keep` git hook vs alternatives) — for now
+- The **materialize automation** (a `keep` git hook vs alternatives): for now
   it's a manual `cp` when `VOICE.md` changes.
-- The **Code-side rule** (`rules/voice.md` pointing at `~/Claude/writing/VOICE.md`)
-  — still parked; needs the review-panel gate before it goes live.
+- The **Code-side rule** (`rules/voice.md` pointing at `~/Claude/writing/VOICE.md`):
+  still parked; needs the review-panel gate before it goes live.
 
 The phased plan below describes the superseded `cowork` shape. It stays for the
 road-not-taken record; it will be rewritten against the materialize shape when
@@ -132,12 +132,12 @@ CLAUDE CODE HOOK
 
 ### Data Model
 
-- `keep/HOME/Claude/writing/voice/` — raw corpus dirs + `voice-scrub-map.yml`.
+- `keep/HOME/Claude/writing/voice/`: raw corpus dirs + `voice-scrub-map.yml`.
   Unchanged from current state MINUS `VOICE.md`.
 - `cowork` working tree (== `~/Claude`): `writing/VOICE.md` (flattened from
   `writing/voice/VOICE.md`), plus `CLAUDE.md` at the root as the Cowork hook,
   plus `.stignore` containing `.git`.
-- `claude/HOME/repos/.claude/rules/voice.md` — the mechanics card, its "Full
+- `claude/HOME/repos/.claude/rules/voice.md`: the mechanics card, its "Full
   treatment" pointer updated from a keep path to `~/Claude/writing/VOICE.md`.
 
 ### API Design
@@ -157,7 +157,7 @@ pointers, all resolving to one file:
 - Confirm Cowork picks up guidance from a `CLAUDE.md`/`AGENTS.md` at the
   connected-folder root (which hook file it honors, and that it does).
 - From a throwaway Claude Code session, confirm a subagent (Task tool) either
-  DOES or does NOT inherit `~/repos/.claude/rules/*` — determines whether
+  DOES or does NOT inherit `~/repos/.claude/rules/*`, determines whether
   prose-drafting agents need an explicit pointer.
 - **Success criteria:** Cowork reads `~/Claude/writing/VOICE.md` (observed in a
   session); the specific Cowork root-hook filename is identified; subagent
@@ -194,13 +194,13 @@ pointers, all resolving to one file:
   returns in bounded time; a prose-as-Scott task in that session resolves and
   reads `~/Claude/writing/VOICE.md`.
 
-#### Phase 3: Single-source the hooks — delete redundant snippets, wire what Phase 0 requires
+#### Phase 3: Single-source the hooks, delete redundant snippets, wire what Phase 0 requires
 **Model:** sonnet
 - Delete the hardcoded inline voice snippets from `slack`, `slackify`,
   `slack-clipboard` SKILL.md (the always-on rule now covers them).
 - If Phase 0 showed subagents do NOT inherit the rule, add the pointer line to
   the frontmatter/body of any agent that drafts prose-as-Scott (verify which, if
-  any — the technical agents need nothing).
+  any: the technical agents need nothing).
 - **Success criteria:** `grep -rniE 'as scott|no em-dash|slack-native' <skills>`
   returns zero inline voice snippets; every prose-drafting surface (skills via
   the rule; agents per Phase 0) has exactly one path to `VOICE.md`.
@@ -297,7 +297,7 @@ pointers, all resolving to one file:
 
 ## Open Questions
 
-(none — the three unknowns are Phase 0 gates, and the scope decisions are in
+(none: the three unknowns are Phase 0 gates, and the scope decisions are in
 Resolved Decisions)
 
 ## References

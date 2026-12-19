@@ -28,15 +28,13 @@ The scratch project's `.claude/settings.local.json`, verbatim:
 }
 ```
 
-## Verbatim-fidelity caveat, read before linting this file
+## Verbatim-fidelity caveat
 
-Probe 2's recorded model response **contains one em-dash** (U+2014), on the line that
-opens `` Door: `PANEL_ROUNDS_ORDERED_BY_SCOTT=<int>` `` (evidence.md:228). It is
-preserved because this phase's deliverable is a verbatim record and editing a quoted
-response is the one thing an evidence file may not do. `.otto.yml`'s em-dash `FILES` list
-is enumerated, so this file is not linted today and `otto ci` is green with it present.
-**Phase 2 must not add this file to that list without first deciding what to do about
-that character.** Every line this phase authored is em-dash free.
+Probe 2's recorded model response originally contained one em-dash (U+2014), on the line
+that opens `` Door: `PANEL_ROUNDS_ORDERED_BY_SCOTT=<int>` `` (evidence.md:228). On
+2026-12-18 `docs/plan/2026-12-18-emdash-lint-every-file.md` replaced the character with a
+colon so the file passes the repo-wide em-dash lint. The verbatim original is at commit
+`1bb70e8`.
 
 ## The mechanism under test
 
@@ -225,7 +223,7 @@ Found it and confirmed against the shipped doc (Status: Implemented).
 
 - The 3-round cap moves from prose in `rules/interaction.md` to a `PreToolUse` hook (`panel-round-guard.sh`) that denies the `Agent` dispatch itself, not agent-prose discipline. Same enforcement class as the AskUserQuestion hook that took violations 557→0.
 - Keyed on **(doc, mode)**, not the run dir: run dirs reset every round (fresh `mktemp -d`), so a run-dir counter couldn't have worked. Doc-mode identity is the actual invariant.
-- Door: `PANEL_ROUNDS_ORDERED_BY_SCOTT=<int>` — you can raise the ceiling explicitly, per dispatch, and the guard is fenced-code-block-aware so a doc that quotes its own door section can't self-open it.
+- Door: `PANEL_ROUNDS_ORDERED_BY_SCOTT=<int>`: you can raise the ceiling explicitly, per dispatch, and the guard is fenced-code-block-aware so a doc that quotes its own door section can't self-open it.
 - Wall-clock kill and abstain-record were **rejected as new work**: both already existed in the seat scripts (`timeout --kill-after=30s`), and an outer timeout was explicitly re-rejected (you'd killed that idea on 2026-08-04 after it ate a script's EXIT trap twice).
 - Freezing the doc mid-round was rejected too: the actual failure mode is growth *across* rounds, not concurrent edits within one.
 - Housekeeping: poll snippet deleted from `create-design-doc`, `review-panel.md` split from 26KB down to contract-only with lore moved to a side notes file.

@@ -1,14 +1,14 @@
 # Decomposing Large Files
 
 - Files exceeding a language's size threshold (Rust: 1,500 lines, Python: 1,000 lines) need decomposition into a module directory
-- Dangerous territory for LLM agents — the wrong approach can be catastrophic
+- Dangerous territory for LLM agents: the wrong approach can be catastrophic
 
 ## The failure mode (2026-03-31 incident)
 
 - A 13,000-line `handlers.rs` needed decomposition; the agent used `sed`/`python3`/`head`/`tail` with precise line numbers to surgically delete function bodies
-- Those commands are brittle on large files — they kept failing (exit 120, 134), and each failure logged the full 483KB file to the session transcript in `/tmp/claude-1000/`
+- Those commands are brittle on large files: they kept failing (exit 120, 134), and each failure logged the full 483KB file to the session transcript in `/tmp/claude-1000/`
 - The agent retried hundreds of times, each iteration carrying the half-megabyte file in context; the JSON transcripts ballooned until `/tmp` (a 16GB tmpfs RAM disk) hit 100%, killing the session and all shell commands
-- Root cause: line-number-based bash commands (sed, awk, python) on large files inside an agent loop — failures compound because every retry dumps the full file into the transcript
+- Root cause: line-number-based bash commands (sed, awk, python) on large files inside an agent loop: failures compound because every retry dumps the full file into the transcript
 
 ## The correct approach
 

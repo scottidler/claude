@@ -41,7 +41,7 @@ directory-prefix grants, so the parent covers every random subdir:
 }
 ```
 
-Sandbox config is read at session start — a session restart is required to load it.
+Sandbox config is read at session start: a session restart is required to load it.
 
 ## Round 2 (2026-08-04): allowlisting the run dir was not enough
 
@@ -148,7 +148,7 @@ Exit 0 means both seats produced a real review with the sandbox ON.
 
 ## Schema reference
 
-`sandbox.filesystem.{allowRead, denyRead, allowWrite, denyWrite}` — arrays of paths.
+`sandbox.filesystem.{allowRead, denyRead, allowWrite, denyWrite}`: arrays of paths.
 Path prefixes: `/abs` (filesystem root), `~/x` (home), `./x` or `x` (project root,
 or `~/.claude` for user settings). Glob (`/**`) is not documented for the sandbox
-layer — use the parent directory, not a glob.
+layer: use the parent directory, not a glob.

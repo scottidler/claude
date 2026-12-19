@@ -18,7 +18,7 @@
 ## Acceptance Criteria
 
 - **Required** on Stories and Epics; **optional** on Spikes (default Spike AC: time-boxed investigation producing documentation and/or follow-on work items)
-- A bulleted list of assert-style statements — at the end, anyone can verify every item is true and know the work is complete
+- A bulleted list of assert-style statements: at the end, anyone can verify every item is true and know the work is complete
 - Bulleted list, not numbered
 - 3-7 items max; consolidate related checks into single assertions
 - Each item is an assertable statement; need not be a full sentence; if a full sentence, no end punctuation

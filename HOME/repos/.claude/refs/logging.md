@@ -14,12 +14,12 @@
 
 ## Why this rule exists
 
-- Failure mode: a function returns an error string upward and logs nothing — by the time the caller logs it, the causing parameters are gone
+- Failure mode: a function returns an error string upward and logs nothing: by the time the caller logs it, the causing parameters are gone
 - Operator sees "same action repeated 3×" / "request failed" / "file not found" with no trace of *which*
-- Diagnosing then needs a rerun at higher verbosity — costs time and money
+- Diagnosing then needs a rerun at higher verbosity: costs time and money
 - Every missing entry log = one diagnosis session rerunning a job that should've told its own story
 
 ## Test
 
 - Ask: "if this returned an error now, could someone diagnose it from the DEBUG log without reading the source?"
-- If no (entry log missing or wrong params) — the function isn't done
+- If no (entry log missing or wrong params): the function isn't done

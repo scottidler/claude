@@ -38,7 +38,7 @@ filters:
 
 ## Why
 
-- No redundant `name` field — the key IS the name
+- No redundant `name` field: the key IS the name
 - O(1) lookup by name; no need to search a list
 - Duplicate names become a parse error, not a silent bug
 - Maps directly to idiomatic Rust/Python: when deserializing, the key becomes the `name` field on the struct/class via serde `flatten` or a `HashMap<String, T>`

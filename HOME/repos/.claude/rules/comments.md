@@ -9,10 +9,10 @@ load: native
 ## The rule
 
 - A function, class, method, or enum name should say what it does. If the
-  name is right, a comment restating it is redundant — delete the comment,
+  name is right, a comment restating it is redundant: delete the comment,
   not the clarity.
 - Wrong: `// checks if the user is active` above `fn check_user(u: &User) -> bool`
-- Right: `fn is_active(user: &User) -> bool` — no comment needed
+- Right: `fn is_active(user: &User) -> bool`: no comment needed
 - If you feel the pull to explain what a function does, that's a signal the
   function is misnamed. Rename it instead of commenting it.
 
@@ -25,7 +25,7 @@ itself:
   that isn't visible from reading the code line-by-line
 - **Subtle:** a workaround for a library quirk, platform edge case, or a
   constraint imposed by something outside this file
-- **Scar tissue:** something that broke before — link the incident/PR if one
+- **Scar tissue:** something that broke before: link the incident/PR if one
   exists, and say what actually failed, not just "be careful here"
 
 ## Style when you do write one
@@ -46,7 +46,7 @@ fn is_expired(entry: &CacheEntry) -> bool { ... }
 fn is_expired(entry: &CacheEntry) -> bool { ... }
 ```
 
-**Right (comment earns its place — subtle + scar tissue):**
+**Right (comment earns its place, subtle + scar tissue):**
 ```rust
 // Must run BEFORE the flush below: the driver silently drops writes
 // issued after close() on some kernels (broke prod 2026-06-14, see #482).
@@ -64,8 +64,8 @@ conn.close()?;
   `Status::S3`)
 - Classes/structs: name the concept it models, not the pattern it implements
   (`RateLimiter`, not `RateLimiterManagerImpl`)
-- If a name needs a comment to disambiguate what it means, the name is wrong
-  — fix the name
+- If a name needs a comment to disambiguate what it means, the name is wrong:
+  fix the name
 
 ## YAML
 

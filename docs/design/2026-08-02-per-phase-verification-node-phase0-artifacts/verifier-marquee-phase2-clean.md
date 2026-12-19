@@ -23,4 +23,4 @@ Compile-fixups in the diff are real and present: `views/collect/tests.rs:14` and
 ## Unverifiable
 
 - The `page` → `capture` threading itself has no test; it is verified by reading `render.rs:757-759` only. Phase 2's stated criteria only demanded capture-level unit tests, so this is not a miss against the spec.
-- `ViewEvent.email` currently has no non-test consumer (`grep email server/src/views/` hits only test fixtures) — expected, that is Phase 3.
+- `ViewEvent.email` currently has no non-test consumer (`grep email server/src/views/` hits only test fixtures): expected, that is Phase 3.
