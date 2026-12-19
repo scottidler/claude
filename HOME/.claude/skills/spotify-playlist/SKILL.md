@@ -18,7 +18,7 @@ no installs).
 ## Whose account, and what this does (read before running)
 
 - **This always writes to Scott's own Spotify account**, using Scott's stored
-  credentials — never the requesting user's account. If whoever is driving the
+  credentials: never the requesting user's account. If whoever is driving the
   agent is not Scott (or expected the playlist on their own account), STOP and
   confirm before doing anything.
 - **Playlist creation is persistent and not auto-undoable.** The playlist stays
@@ -34,14 +34,14 @@ no installs).
 Creating a playlist acts on a user's account, so it needs a **user bearer token
 (OAuth) with `playlist-modify-public` / `playlist-modify-private` scope**. A
 client-credentials (app) token built from just the client id/secret **cannot**
-create playlists — it'll 401/403. This skill mints a user bearer token by
+create playlists, it'll 401/403. This skill mints a user bearer token by
 refreshing a long-lived **refresh credential**, so no browser is needed per run.
 
 ## Credentials (already in the environment)
 
-- `$SPOTIFY_CLIENT_ID`, `$SPOTIFY_CLIENT_SECRET` — the "mashup" app, hydrated
+- `$SPOTIFY_CLIENT_ID`, `$SPOTIFY_CLIENT_SECRET`: the "mashup" app, hydrated
   from `scottidler/keep` at shell startup.
-- `$SPOTIFY_REFRESH_TOKEN` — set after the one-time bootstrap (below). The script
+- `$SPOTIFY_REFRESH_TOKEN`: set after the one-time bootstrap (below). The script
   uses it to mint a fresh ~1h bearer token on every run.
 
 If `$SPOTIFY_REFRESH_TOKEN` is missing, do the **one-time bootstrap** first.
@@ -49,11 +49,11 @@ If `$SPOTIFY_REFRESH_TOKEN` is missing, do the **one-time bootstrap** first.
 ## Normal workflow (refresh token already set)
 
 1. **Gather the songs.** From the user's list, image, or theme. For accuracy,
-   resolve the **artist** for each title yourself before searching — bare titles
+   resolve the **artist** for each title yourself before searching, bare titles
    are ambiguous (e.g. "Magic" matches dozens of songs; "Magic" by Pilot does
    not). For "top N one-hit wonders" style lists, the artist is the whole point.
 
-2. **Write a tracks JSON file** — a list preserving the order you want in the
+2. **Write a tracks JSON file**: a list preserving the order you want in the
    playlist. `title` is required, `artist` is strongly recommended:
 
    ```json
@@ -79,7 +79,7 @@ If `$SPOTIFY_REFRESH_TOKEN` is missing, do the **one-time bootstrap** first.
    Add `--public` to make it public (default is private). The script prints each
    resolved track to stderr and a JSON result `{id, name, url, added, missing}`
    to stdout. **Always show the user the `url`** and report anything in `missing`
-   (those titles didn't resolve — offer to retry with a corrected artist).
+   (those titles didn't resolve, offer to retry with a corrected artist).
 
 ## One-time bootstrap (only if `$SPOTIFY_REFRESH_TOKEN` is unset)
 
@@ -98,7 +98,7 @@ This needs the user to approve in a browser once; after that it's automatic fore
    ```
    The token is a **long-lived credential** that grants ongoing write access to
    Scott's account until it is manually revoked. The script does **not** print it
-   to stdout — it writes it to `$HOME/.config/spotify/refresh-token` (mode 0600) and
+   to stdout, it writes it to `$HOME/.config/spotify/refresh-token` (mode 0600) and
    prints only that path. **Never `cat`/`echo`/paste the token into chat, logs, or
    a transcript.** Encrypt it into the secret store and shred the plaintext:
    ```bash

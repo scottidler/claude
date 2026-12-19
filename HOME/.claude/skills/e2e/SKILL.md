@@ -18,7 +18,7 @@ Run `bin/e2e` from `~/repos/scottidler/loopr/v5/` against a target and actively 
 
 **The default invocation is `bin/e2e --build rust-version`.** `--build` is mandatory: `bin/e2e` exercises the INSTALLED binary at `~/.cargo/bin/loopr`, so without `--build` you test stale code from a prior install. Always build unless the user explicitly asks to run the already-installed binary.
 
-**Requires `ANTHROPIC_API_KEY` in the env** — the run makes real LLM calls. Only `escote-anthropic-api-key` exists in secrets (work persona); decrypt it if the env var is missing.
+**Requires `ANTHROPIC_API_KEY` in the env**: the run makes real LLM calls. Only `escote-anthropic-api-key` exists in secrets (work persona); decrypt it if the env var is missing.
 
 To list targets manually: `~/repos/scottidler/loopr/v5/bin/e2e ls`.
 
@@ -27,7 +27,7 @@ To list targets manually: `~/repos/scottidler/loopr/v5/bin/e2e ls`.
 Defined as `~/repos/scottidler/loopr/v5/bin/e2e-targets/<name>.md` (the PRD passed verbatim as the goal-string to `loopr plan`). Add a new target by writing a sibling `.md` file and adding a `case` arm in `bin/e2e` that scaffolds it.
 
 Current:
-- `rust-version` (default) — adds a `--version` flag to a freshly `cargo init`-ed CLI; the original Stage 9 first-gate target.
+- `rust-version` (default), adds a `--version` flag to a freshly `cargo init`-ed CLI; the original Stage 9 first-gate target.
 
 ## Execution Steps
 
@@ -43,7 +43,7 @@ pgrep -af 'loopr.*daemon' | head
 ~/.cargo/bin/loopr -C <its-target> daemon stop || true
 ```
 
-Never `kill -9` a daemon as a first step — `daemon stop` SIGTERMs and escalates to SIGKILL after 3s on its own.
+Never `kill -9` a daemon as a first step, `daemon stop` SIGTERMs and escalates to SIGKILL after 3s on its own.
 
 ### 2. Launch the run in the background
 
@@ -54,7 +54,7 @@ mkdir -p /tmp/loopr && \
 
 Use Bash with `run_in_background: true`. Default timeout per target is 900s; override with `--timeout`.
 
-`--build` refreshes the installed binary from this workspace before running — keep it on by default. Drop it ONLY when the user explicitly wants to exercise the already-installed binary:
+`--build` refreshes the installed binary from this workspace before running, keep it on by default. Drop it ONLY when the user explicitly wants to exercise the already-installed binary:
 
 ```bash
 ~/repos/scottidler/loopr/v5/bin/e2e <TARGET>
@@ -66,7 +66,7 @@ Use Bash with `run_in_background: true`. Default timeout per target is 900s; ove
 readlink -f /tmp/loopr/e2e/<TARGET>/latest
 ```
 
-The resolved path must contain today's timestamp (e.g. `20260424-203500`). Report this path so it's visible in the conversation — it is the ground truth for everything below.
+The resolved path must contain today's timestamp (e.g. `20260424-203500`). Report this path so it's visible in the conversation, it is the ground truth for everything below.
 
 If `latest` still points at a stale timestamp, the script hasn't reached `ln -sfn` yet. Wait a few seconds and retry. Do not proceed until the symlink resolves to the new run dir.
 
@@ -86,14 +86,14 @@ FANOUT="${XDG}/session-fanout.log"       # human-readable, level-filtered
 ```
 
 Both files are required:
-- `events.log` is JSON-per-line with full span ancestry — use it for retrospective analysis (`grep` by span name + JSON field).
-- `session-fanout.log` is human-formatted — better for live tailing.
+- `events.log` is JSON-per-line with full span ancestry, use it for retrospective analysis (`grep` by span name + JSON field).
+- `session-fanout.log` is human-formatted, better for live tailing.
 
 Neither lives under `<run>/.loopr/runs/`. That dir does not exist; the target-local `.loopr/` only holds runtime state (socket, daemon.pid, daemon.process-id, taskstore, worktrees, active-session pointer).
 
 ### 5. Actively monitor while it runs
 
-Poll every 30-60s. **Use absolute paths only — never `cd`.**
+Poll every 30-60s. **Use absolute paths only, never `cd`.**
 
 **Tail the human log (primary live view):**
 ```bash
@@ -151,15 +151,15 @@ SID=$(cat "${RUN}/.loopr/active-session" 2>/dev/null)
 /usr/bin/tail -100 "${RUN}/.loopr/runs/${PID}/sessions/${SID}/session-fanout.log" 2>/dev/null
 ```
 
-### 6. How to read events.log — span dictionary
+### 6. How to read events.log: span dictionary
 
 Every non-trivial function in every crate touched by a run carries `#[tracing::instrument]` (added by the 2026-04-24 sweep). Lines in events.log are timestamp + level + span path + KV fields. Grep by span name and read the field set to diagnose without restarting at `-l debug`.
 
-**The span that motivated the whole sweep — Stage 9's mystery:**
+**The span that motivated the whole sweep, Stage 9's mystery:**
 
 | Span | Fields | Meaning |
 |------|--------|---------|
-| `agents.lifeguard.check_action` | `action_hash`, `action_count`, `max_repeat` | Lifeguard sees each agent action; if `action_count >= max_repeat` for the same `action_hash`, the agent is escalated. **Same-action-3-times** failures are now identifiable — grep `action_hash=<hex>` to see exactly which action looped. |
+| `agents.lifeguard.check_action` | `action_hash`, `action_count`, `max_repeat` | Lifeguard sees each agent action; if `action_count >= max_repeat` for the same `action_hash`, the agent is escalated. **Same-action-3-times** failures are now identifiable, grep `action_hash=<hex>` to see exactly which action looped. |
 
 **Agents (the per-iteration story):**
 
@@ -181,7 +181,7 @@ Every non-trivial function in every crate touched by a run carries `#[tracing::i
 
 | Span | Fields | Meaning |
 |------|--------|---------|
-| `decomposer.decompose` | `plan_id`, `goal_len`, post-record `child_count`, `outcome` | Top-level decomposition span. **Outcomes:** `ok`, `cycle_detected`, `llm_failed`, `workspace_scan_failed`, `parse_failed`. Read the outcome field first — it tells you which branch failed. |
+| `decomposer.decompose` | `plan_id`, `goal_len`, post-record `child_count`, `outcome` | Top-level decomposition span. **Outcomes:** `ok`, `cycle_detected`, `llm_failed`, `workspace_scan_failed`, `parse_failed`. Read the outcome field first, it tells you which branch failed. |
 | `decomposer.try_llm_once` | `system_chars`, `user_chars` | The LLM call. err line carries the model error. |
 | `decomposer.detect_cycles` | `node_count` | If outcome is `cycle_detected`, this span fired and the err details which Works form the cycle. |
 | `decomposer.collect_workspace_tree` | `target`, post-record `tree_chars` | Reads the target repo's file tree for the system prompt. |
@@ -256,14 +256,14 @@ On exit, summarize:
 When relevant, render a **Hierarchy Document Summary** by reading the per-record summary.md and transcript files under `<run>/.loopr/records/`:
 
 ```
-pl-abcde (Add --version flag) — status: complete
-└── wk-fghij (Add --version to main.rs) — status: integrated
-    ├── transcript.md — N iterations
+pl-abcde (Add --version flag), status: complete
+└── wk-fghij (Add --version to main.rs), status: integrated
+    ├── transcript.md, N iterations
     └── summary.md
-└── wk-klmno (Add version test) — status: integrated
-    └── transcript.md — N iterations
+└── wk-klmno (Add version test), status: integrated
+    └── transcript.md, N iterations
 
-bd-pqrst (Bundle 0) — status: integrated
+bd-pqrst (Bundle 0), status: integrated
 └── review.md
 ```
 

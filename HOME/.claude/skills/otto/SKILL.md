@@ -255,11 +255,11 @@ otto -t ci     # Enable TUI dashboard for monitoring
 
 ## Tips
 
-- **One .otto.yml per project** — Put it in the project root
-- **Use `before` for parallelism** — Dependencies run in parallel
-- **Keep tasks focused** — One task, one purpose
-- **Use `echo` for feedback** — Show progress and results
-- **Use ✓/✅/❌ icons** — Visual feedback for success/failure
+- **One .otto.yml per project**: Put it in the project root
+- **Use `before` for parallelism**: Dependencies run in parallel
+- **Keep tasks focused**: One task, one purpose
+- **Use `echo` for feedback**: Show progress and results
+- **Use ✓/✅/❌ icons**: Visual feedback for success/failure
 
 ## Common Patterns
 

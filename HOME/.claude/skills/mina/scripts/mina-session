@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# mina-session — attach to the persistent mina chat living in tmux on mini.lan.
+# mina-session: attach to the persistent mina chat living in tmux on mini.lan.
 #
 # Attaches to the long-running `mina` tmux session (your conversation persists
 # across detach/reattach). If that session ever died, it is recreated on the

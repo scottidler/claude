@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# mina — ask the mina agent (hermes on mini.lan) a one-shot question, from desk.lan.
+# mina: ask the mina agent (hermes on mini.lan) a one-shot question, from desk.lan.
 #
 # No hermes runs on desk; this is pure SSH remote control of the mina profile
 # living on mini.lan (/Users/saidler/.local/bin/hermes -p mina).

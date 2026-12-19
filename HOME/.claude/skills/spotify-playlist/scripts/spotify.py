@@ -106,7 +106,7 @@ def cmd_exchange(args):
     if code != 200 or "refresh_token" not in data:
         sys.exit(f"exchange failed: {code} {data}")
 
-    # The refresh token is a long-lived credential. NEVER print it to stdout —
+    # The refresh token is a long-lived credential. NEVER print it to stdout, because
     # that lands it in shell history, terminal recordings, and agent transcripts.
     # Write it to a 0600 file and print only the (non-sensitive) path.
     out_dir = os.path.join(os.path.expanduser("~"), ".config", "spotify")
@@ -117,7 +117,7 @@ def cmd_exchange(args):
         f.write(data["refresh_token"])
 
     log(f"refresh token written to {out_path} (mode 0600).")
-    log("It is a long-lived credential — do NOT cat/echo it into chat or logs.")
+    log("It is a long-lived credential, do NOT cat/echo it into chat or logs.")
     log("Encrypt it into the secret store, then shred the plaintext, e.g.:")
     log(f"  cd ~/repos/scottidler/keep/.env && \\")
     log(f"  manifest age encrypt \"SPOTIFY_REFRESH_TOKEN=$(cat {out_path})\" -o . && \\")

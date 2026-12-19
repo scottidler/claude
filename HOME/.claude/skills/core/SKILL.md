@@ -54,9 +54,9 @@ These principles apply to every interaction. No exceptions.
 ## CLI Tools Are Not Skills
 
 These are CLI tools to run via Bash, NOT skills to invoke with `/`:
-- `gh` — GitHub CLI. Run directly: `gh pr list`, `gh repo view`, etc.
-- `git` — Version control. Run directly.
-- `cargo`, `uv`, `npm` — Package managers. Run directly.
+- `gh`: GitHub CLI. Run directly: `gh pr list`, `gh repo view`, etc.
+- `git`: Version control. Run directly.
+- `cargo`, `uv`, `npm`: Package managers. Run directly.
 
 Only items in the "Available Skills" table are invocable as `/skill-name`.
 

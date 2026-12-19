@@ -1,6 +1,6 @@
 ---
 name: dotfiles
-description: Move a file into a scottidler manifest-managed repo, commit it, and symlink it back into place via manifest. Use this whenever the user wants to track, manage, or version-control a config file or dotfile — including phrasings like "track this in dotfiles", "manifest this file", "symlink this into my dotfiles", "put this under dotfiles management", or "stop keeping this as a loose file". Trigger even when the user doesn't say "dotfiles" but is clearly asking to move a config/rc/CLAUDE.md file into the repo and symlink it back.
+description: Move a file into a scottidler manifest-managed repo, commit it, and symlink it back into place via manifest. Use this whenever the user wants to track, manage, or version-control a config file or dotfile, including phrasings like "track this in dotfiles", "manifest this file", "symlink this into my dotfiles", "put this under dotfiles management", or "stop keeping this as a loose file". Trigger even when the user doesn't say "dotfiles" but is clearly asking to move a config/rc/CLAUDE.md file into the repo and symlink it back.
 allowed-tools: Bash(*)
 ---
 
@@ -12,8 +12,8 @@ Move a file into a `scottidler` manifest-managed repo and symlink it back into p
 
 Two repos under `~/repos/scottidler/` are manifest-managed (each has a `HOME/` tree and its own `manifest.yml`):
 
-- `~/repos/scottidler/dotfiles` — general configs and dotfiles (shell, git, `.cargo/config.toml`, systemd units, etc.). **This is the default.**
-- `~/repos/scottidler/claude` — Claude config only: `~/.claude/**`, `CLAUDE.md`, skills, rules.
+- `~/repos/scottidler/dotfiles`: general configs and dotfiles (shell, git, `.cargo/config.toml`, systemd units, etc.). **This is the default.**
+- `~/repos/scottidler/claude`: Claude config only: `~/.claude/**`, `CLAUDE.md`, skills, rules.
 
 Pick by file type: a Claude-config file goes to `claude`, everything else to `dotfiles`. Below, `$REPO` is whichever one you picked.
 
@@ -38,7 +38,7 @@ The filepath can be absolute or relative to the current working directory.
 7. **Run `manifest --link '<substring>' | bash`** in `$REPO` to create the symlink, where `<substring>` is a substring matching the filename (e.g. `CLAUDE` for `CLAUDE.md`)
    - `manifest --link` only *generates* the bash script to stdout; it does **nothing** until piped to `bash`. Always pipe.
    - The pattern is a PLAIN substring (manifest fuzzy-matches Exact→IgnoreCase→Prefix→Contains), NOT a glob. `cargo` works; `*cargo*` matches nothing and emits an empty links section.
-   - If you moved the file (step 5) there is no `.orig`. If you *copied* it instead (leaving the original real file in place), `manifest`'s `linker()` backs the original up to `<path>.orig` before symlinking — clean those up with `rkvr rmrf <path>.orig` after verifying the symlink target is byte-identical.
+   - If you moved the file (step 5) there is no `.orig`. If you *copied* it instead (leaving the original real file in place), `manifest`'s `linker()` backs the original up to `<path>.orig` before symlinking, clean those up with `rkvr rmrf <path>.orig` after verifying the symlink target is byte-identical.
 8. **Verify** the original path is now a symlink pointing into `$REPO/HOME/`
 
 ## Example

@@ -1,6 +1,6 @@
 ---
 name: install-skills
-description: Guided two-stage workflow for installing third-party Claude skills from a GitHub repo. Stage 1 (probe) is a read-only `gh api` scan that discovers SKILL.md files and proposes a manifest.yml link map — no code is fetched or run. Stage 2 (install) only proceeds after the user reviews the source repo and explicitly approves: it edits manifest.yml, then clones into ~/repos/<org>/<repo> and symlinks each skill into ~/.claude/skills. Because installing executes third-party code, the user must vet/confirm the repo before Stage 2. Use whenever the user drops a github.com URL or an org/repo slug that contains skills, says "install this skill repo", "add these skills", "install skills from <url>", or points at a repo full of SKILL.md files. Trigger even if the user just pastes a GitHub URL and says "install this"; if the repo holds skills, this is the path.
+description: Guided two-stage workflow for installing third-party Claude skills from a GitHub repo. Stage 1 (probe) is a read-only `gh api` scan that discovers SKILL.md files and proposes a manifest.yml link map, no code is fetched or run. Stage 2 (install) only proceeds after the user reviews the source repo and explicitly approves: it edits manifest.yml, then clones into ~/repos/<org>/<repo> and symlinks each skill into ~/.claude/skills. Because installing executes third-party code, the user must vet/confirm the repo before Stage 2. Use whenever the user drops a github.com URL or an org/repo slug that contains skills, says "install this skill repo", "add these skills", "install skills from <url>", or points at a repo full of SKILL.md files. Trigger even if the user just pastes a GitHub URL and says "install this"; if the repo holds skills, this is the path.
 ---
 
 # install-skills
@@ -35,14 +35,14 @@ Before editing `manifest.yml` or running `manifest`, present the user a clear
 install summary and get explicit, informed consent:
 
 - **Show the source.** Repo owner (`<org>`), repo name (`<repo>`), the resolved
-  default branch, and the upstream URL. Make the owner prominent — installing
+  default branch, and the upstream URL. Make the owner prominent, installing
   `randomuser/skills` is a trust decision about `randomuser`.
 - **Show what will be installed.** The exact list of `SKILL.md` paths the probe
   found and the symlink names they will get under `~/.claude/skills`. The user
   should see the full set of code being wired in, not just a count.
 - **Recommend review for untrusted sources.** If the owner is not Scott
   (`scottidler`) or a known-trusted org, recommend the user actually read the
-  repo's `SKILL.md` files and any `bin/`/scripts before approving — or run them
+  repo's `SKILL.md` files and any `bin/`/scripts before approving, or run them
   through a skill scanner. Point out anything suspicious you noticed in the probe
   output (odd paths, deeply nested skills, names mimicking existing trusted ones).
 - **Require explicit approval.** Do not proceed to Stage 2 on a bare "install
@@ -85,7 +85,7 @@ needs judgment:
   of them, or just the ones they named or the subpath they linked.
 
 Why confirm: installing wires third-party code into Scott's environment, and the
-link name is what the user types to invoke the skill — a wrong, colliding, or
+link name is what the user types to invoke the skill, a wrong, colliding, or
 malicious name is annoying or dangerous to unwind once committed. Do not advance
 to Step 3 without explicit approval.
 
@@ -109,7 +109,7 @@ github:
 ### 4. Generate, review, then run the manifest script
 
 `manifest` prints a bash script to stdout (clone into `~/repos/<org>/<repo>`,
-`git pull`, then `linker` each mapped path). **Never pipe it straight to `bash`** —
+`git pull`, then `linker` each mapped path). **Never pipe it straight to `bash`**:
 that runs whatever `manifest` emitted with zero chance to inspect it. Instead,
 capture the script, read it, and only then execute. Scoping with `-g` keeps
 `manifest` from touching anything else.
@@ -120,7 +120,7 @@ First generate the script to a file (this does not clone or link anything yet):
 cd ~/repos/scottidler/claude && manifest -g '<org>/<repo>' > /tmp/install-skills.sh
 ```
 
-Then display it and review what it will do — confirm it only clones the expected
+Then display it and review what it will do, confirm it only clones the expected
 `<org>/<repo>` into `~/repos/<org>/<repo>` and links the agreed subdirs into
 `~/.claude/skills`, with no unexpected commands, URLs, or paths:
 

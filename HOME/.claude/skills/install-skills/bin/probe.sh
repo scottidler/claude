@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# probe.sh — discover installable skills in a GitHub repo and emit a manifest link map.
+# probe.sh: discover installable skills in a GitHub repo and emit a manifest link map.
 #
 # Reads the repo tree via `gh api` (no clone), finds every SKILL.md, derives the
 # skill name from its containing directory, and prints a ready-to-paste manifest.yml
@@ -77,6 +77,6 @@ while IFS= read -r p; do
 done <<< "$paths"
 
 if [[ "$found" -eq 0 ]]; then
-    echo "      # no SKILL.md found — this does not look like a skills repo"
+    echo "      # no SKILL.md found, this does not look like a skills repo"
 fi
 echo "# discovered $found skill(s)"

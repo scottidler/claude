@@ -76,15 +76,15 @@ Use Bash `run_in_background: true` so you can monitor while it runs.
 
 ### 3. Verify the latest symlink before monitoring
 
-**Before polling anything else**, confirm that `latest` points at the new timestamped run — not a stale one from a previous execution. Run:
+**Before polling anything else**, confirm that `latest` points at the new timestamped run, not a stale one from a previous execution. Run:
 
 ```bash
 readlink -f /tmp/loopr/e2e/<TARGET>/latest
 ```
 
-The resolved path must contain today's date (e.g. `20260414-083559`). Report this path explicitly so it is visible to anyone monitoring the run — it establishes the ground truth for all subsequent log and data paths.
+The resolved path must contain today's date (e.g. `20260414-083559`). Report this path explicitly so it is visible to anyone monitoring the run, it establishes the ground truth for all subsequent log and data paths.
 
-If `latest` still points at an old timestamp, the symlink has not been updated yet. Wait a few seconds and retry — the script creates it during scaffold, which runs right after the build completes.
+If `latest` still points at an old timestamp, the symlink has not been updated yet. Wait a few seconds and retry, the script creates it during scaffold, which runs right after the build completes.
 
 **Do not proceed to step 4 until you have confirmed the symlink resolves to the correct new run directory.**
 
@@ -104,7 +104,7 @@ tail -20 /tmp/loopr/e2e-output.log
 tail -50 ~/.local/share/loopr/sessions/latest/loopr.log
 ```
 
-Note: `/tmp/loopr/e2e/<TARGET>/latest/daemon.log` exists but is always 0 bytes — ignore it.
+Note: `/tmp/loopr/e2e/<TARGET>/latest/daemon.log` exists but is always 0 bytes, ignore it.
 
 **Agent sessions:**
 ```bash
@@ -186,7 +186,7 @@ wc -l ~/.local/share/loopr/sessions/latest/conversations/*.log 2>/dev/null
 ```
 Note any particularly large files (many LLM round-trips) or suspiciously small ones (agent may have failed early).
 
-Then produce a **Hierarchy Document Summary** — a tree view of all docs in the run, rendered using box-drawing characters. Read each file to extract its frontmatter (`title:`, `status:`, `spec_index:`, `phase_index:`) and render the full hierarchy as a tree:
+Then produce a **Hierarchy Document Summary**, a tree view of all docs in the run, rendered using box-drawing characters. Read each file to extract its frontmatter (`title:`, `status:`, `spec_index:`, `phase_index:`) and render the full hierarchy as a tree:
 
 ```
 ## Hierarchy Document Summary
@@ -194,26 +194,26 @@ Then produce a **Hierarchy Document Summary** — a tree view of all docs in the
 **Docs path:** /tmp/loopr/e2e/<TARGET>/latest/docs/loopr/
 
 pl-rqcu4 (Python Bookmarks API)
-├── sp-ttvp3 (Spec 0: Database Layer) — status: Complete
-│   └── ph-iguop (Phase 0: Schema Bootstrap) — status: Complete
-│       ├── wk-0cvgf (Create database.py skeleton) — Done
-│       └── wk-ab12c (Write tests for database) — Done
+├── sp-ttvp3 (Spec 0: Database Layer), status: Complete
+│   └── ph-iguop (Phase 0: Schema Bootstrap), status: Complete
+│       ├── wk-0cvgf (Create database.py skeleton), Done
+│       └── wk-ab12c (Write tests for database), Done
 │
-└── sp-xy789 (Spec 1: API Routes) — status: Active
-    ├── ph-mn456 (Phase 0: Application Module) — status: Active
-    │   ├── wk-p1234 (Pydantic Models + FastAPI Scaffold) — Done
-    │   └── wk-q5678 (CRUD Route Handlers) — InReview
+└── sp-xy789 (Spec 1: API Routes), status: Active
+    ├── ph-mn456 (Phase 0: Application Module), status: Active
+    │   ├── wk-p1234 (Pydantic Models + FastAPI Scaffold), Done
+    │   └── wk-q5678 (CRUD Route Handlers), InReview
     │
-    └── ph-rs901 (Phase 1: Test Suite) — status: Active
-        ├── wk-t2345 (Isolation Fixture + Health Tests) — Blocked
-        └── wk-u6789 (Happy-Path Tests) — Ready
+    └── ph-rs901 (Phase 1: Test Suite), status: Active
+        ├── wk-t2345 (Isolation Fixture + Health Tests), Blocked
+        └── wk-u6789 (Happy-Path Tests), Ready
 ```
 
 **Format rules:**
-- Plan line: `<id> (<title>)` — no status, it's the root
-- Spec lines: `<id> (Spec <N>: <title>) — status: <status>`
-- Phase lines: `<id> (Phase <N>: <title>) — status: <status>`
-- Work lines: `<id> (<title>) — <status>`
+- Plan line: `<id> (<title>)`, no status, it's the root
+- Spec lines: `<id> (Spec <N>: <title>), status: <status>`
+- Phase lines: `<id> (Phase <N>: <title>), status: <status>`
+- Work lines: `<id> (<title>), <status>`
 - Use `spec_index` / `phase_index` frontmatter for ordering; fall back to filename sort
 - Blank line between sibling specs for readability
 - IDs are the bare prefix without `.md` (e.g. `pl-rqcu4`, not `pl-rqcu4.md`)
@@ -223,7 +223,7 @@ To gather the files:
 find /tmp/loopr/e2e/<TARGET>/latest/docs/loopr/ -name "*.md" 2>/dev/null | sort
 ```
 
-Read each file (use Read tool, not cat) and extract the frontmatter fields needed to build the tree. Assemble the full hierarchy before printing — do not print a flat list.
+Read each file (use Read tool, not cat) and extract the frontmatter fields needed to build the tree. Assemble the full hierarchy before printing, do not print a flat list.
 
 Also check the fallback location (legacy, may be empty):
 ```bash

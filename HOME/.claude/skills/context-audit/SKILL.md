@@ -86,13 +86,13 @@ indicated they follow them.
 
 | Habit | Why it matters | Signal to look for |
 |-------|---------------|-------------------|
-| `/clear` between unrelated tasks | Old task context rides along for free — costs tokens on every message | User mentions switching topics mid-session |
+| `/clear` between unrelated tasks | Old task context rides along for free, costs tokens on every message | User mentions switching topics mid-session |
 | Plan mode before non-trivial work | Wrong-path rewrites are the most expensive mistake: 200 lines written, all scrapped | No `plan` in settings.json or user hasn't mentioned it |
 | Edit the original prompt, not corrections | A follow-up correction adds bad response + correction + new response to context permanently | Can't detect; always surface |
 | Right model for the job | Haiku for sub-agents/lookups, Sonnet for coding, Opus for architecture only | Check settings.json `model` field; flag if Opus is set as default |
 
 Check settings.json for a `model` field. If it's set to `claude-opus-*`
-as the default, flag it — Opus should be reserved for architecture, not
+as the default, flag it, Opus should be reserved for architecture, not
 everyday use.
 
 ## Score and Report
@@ -134,9 +134,9 @@ Fix: {One-line actionable fix}
 {Contradictions between files, with paths}
 
 ### [INFO] Daily Habits
-- /clear between unrelated tasks — highest single-habit token savings
-- Plan mode before non-trivial work — prevents expensive wrong-path rewrites
-- Edit the original prompt instead of sending corrections — keeps bad exchanges out of context
+- /clear between unrelated tasks, highest single-habit token savings
+- Plan mode before non-trivial work, prevents expensive wrong-path rewrites
+- Edit the original prompt instead of sending corrections, keeps bad exchanges out of context
 - Right model for the job: Haiku for lookups/sub-agents, Sonnet for coding, Opus for architecture only
 
 ## Top 3 Fixes

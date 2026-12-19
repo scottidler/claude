@@ -1,4 +1,4 @@
-<title>Claude Usage — Archetypes &amp; Exploration</title>
+<title>Claude Usage: Archetypes &amp; Exploration</title>
 <style>
   .viz-root {
     --surface-1: #fcfcfb;
@@ -249,7 +249,7 @@
 </style>
 
 <div class="viz-root">
-  <h1>Claude Usage — Archetypes &amp; Exploration</h1>
+  <h1>Claude Usage: Archetypes &amp; Exploration</h1>
   <p class="subtitle" id="subtitle">Loading…</p>
 
   <div class="kpi-row" id="kpiRow"></div>
@@ -287,12 +287,12 @@
     <div class="card">
       <h2>Usage-pattern clusters</h2>
       <p class="card-note">
-        Each active user is reduced to 16 features spanning six axis families — token intensity, session depth
+        Each active user is reduced to 16 features spanning six axis families, token intensity, session depth
         (tokens/request and 1h-vs-5m cache mix), cadence (days active), cache/output working style, product mix,
-        and model tier (Opus / Sonnet / Haiku / Fable) — then grouped with k-means and projected to 2 dimensions
+        and model tier (Opus / Sonnet / Haiku / Fable), then grouped with k-means and projected to 2 dimensions
         for this plot. Model tier and session depth are what separate the coding archetypes: deep-Opus power coders,
         Sonnet-first everyday coders, and Opus+Fable high-throughput automation. Position has no literal unit;
-        proximity is what matters — points near each other share a usage pattern. See the other tabs for volume,
+        proximity is what matters, points near each other share a usage pattern. See the other tabs for volume,
         model, and product cuts, and “All users” for the raw table.
       </p>
       <div class="scatter-wrap">
@@ -304,7 +304,7 @@
 
     <div class="card">
       <h2>The archetypes</h2>
-      <p class="card-note">Named and defined from each cluster's actual centroid — not preconceived buckets. Each card also shows what that group actually consumes.</p>
+      <p class="card-note">Named and defined from each cluster's actual centroid, not preconceived buckets. Each card also shows what that group actually consumes.</p>
       <div class="archetype-grid" id="archetypeGrid"></div>
     </div>
   </section>
@@ -312,7 +312,7 @@
   <section class="tab-panel" id="panel-model">
     <div class="card">
       <h2>Total tokens by model</h2>
-      <p class="card-note">30-day org-wide token volume per model, ranked. One measure, one hue — magnitude is the job here, not identity.</p>
+      <p class="card-note">30-day org-wide token volume per model, ranked. One measure, one hue, magnitude is the job here, not identity.</p>
       <div id="modelBars"></div>
     </div>
   </section>
@@ -320,7 +320,7 @@
   <section class="tab-panel" id="panel-product">
     <div class="card">
       <h2>Total tokens by product</h2>
-      <p class="card-note">30-day org-wide token volume, ranked. One measure, one hue — magnitude is the job here, not identity.</p>
+      <p class="card-note">30-day org-wide token volume, ranked. One measure, one hue, magnitude is the job here, not identity.</p>
       <div id="productBars"></div>
     </div>
   </section>
@@ -452,12 +452,12 @@
     document.getElementById("overviewNote").innerHTML =
       `Across <b>${DATA.meta.dateStart}</b> to <b>${DATA.meta.dateEnd}</b>, ${DATA.meta.totalUsers} active users ran ` +
       `<b>${compact(TOTAL_TOKENS)}</b> tokens over <b>${compact(DATA.meta.totalRequests)}</b> requests. ` +
-      `<b>${pct(AGG.cacheReadRatio || 0)}</b> of all tokens were cache reads — the dominant cost lever — while only ` +
+      `<b>${pct(AGG.cacheReadRatio || 0)}</b> of all tokens were cache reads, the dominant cost lever, while only ` +
       `<b>${pct(AGG.outputRatio || 0)}</b> were generated output.`;
 
     const tiles = [
-      ["Top model", topModel ? cleanModel(topModel.model) : "—", topModel ? pct(topModel.tokens / TOTAL_TOKENS) + " of tokens" : ""],
-      ["Top product", topProduct ? topProduct.product : "—", topProduct ? pct(topProduct.tokens / TOTAL_TOKENS) + " of tokens" : ""],
+      ["Top model", topModel ? cleanModel(topModel.model) : "n/a", topModel ? pct(topModel.tokens / TOTAL_TOKENS) + " of tokens" : ""],
+      ["Top product", topProduct ? topProduct.product : "n/a", topProduct ? pct(topProduct.tokens / TOTAL_TOKENS) + " of tokens" : ""],
       ["Cache-read share", pct(AGG.cacheReadRatio || 0), "reused context"],
       ["Cache-write share", pct(AGG.cacheCreationRatio || 0), "new context cached"],
       ["Avg tokens / request", compact(Math.round(AGG.tokensPerRequest || 0)), "org-wide"],
@@ -576,7 +576,7 @@
     svg.appendChild(makeSvgEl("line", { class: "axis-line", x1: M.l, y1: H - M.b, x2: W - M.r, y2: H - M.b }));
     svg.appendChild(makeSvgEl("line", { class: "axis-line", x1: M.l, y1: M.t, x2: M.l, y2: H - M.b }));
     const xt = makeSvgEl("text", { class: "axis-title", x: (W - M.r + M.l) / 2, y: H - 10, "text-anchor": "middle" });
-    xt.textContent = "Usage pattern — component 1"; svg.appendChild(xt);
+    xt.textContent = "Usage pattern: component 1"; svg.appendChild(xt);
     const yt = makeSvgEl("text", { class: "axis-title", x: 14, y: (H - M.b + M.t) / 2, "text-anchor": "middle", transform: `rotate(-90 14 ${(H - M.b + M.t) / 2})` });
     yt.textContent = "component 2"; svg.appendChild(yt);
 
@@ -684,7 +684,7 @@
     const modelTotals = {};
     members.forEach(u => { for (const [m, t] of Object.entries(u.models || {})) modelTotals[m] = (modelTotals[m] || 0) + t; });
     const topModelEntry = Object.entries(modelTotals).sort((x, y) => y[1] - x[1])[0];
-    const topModel = topModelEntry ? `${cleanModel(topModelEntry[0])} (${pct0(topModelEntry[1] / (groupTokens || 1))})` : "—";
+    const topModel = topModelEntry ? `${cleanModel(topModelEntry[0])} (${pct0(topModelEntry[1] / (groupTokens || 1))})` : "n/a";
 
     const card = document.createElement("div"); card.className = "archetype-card";
     const head = document.createElement("div"); head.className = "head";

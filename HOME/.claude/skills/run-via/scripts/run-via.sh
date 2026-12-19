@@ -9,10 +9,10 @@ Usage:
   run-via.sh --backend codex|gemini [--write] [--danger-full-access] -- <command> [args...]
 
 Options:
-  --backend codex|gemini   required — which CLI executes the command
+  --backend codex|gemini   required, which CLI executes the command
   --script <path>          run a script file instead of an inline command
   --write                  codex only: allow writes under the cwd (sandbox_mode=workspace-write)
-  --danger-full-access     codex only: full filesystem + network access — confirm with the user first
+  --danger-full-access     codex only: full filesystem + network access, confirm with the user first
 EOF
 }
 

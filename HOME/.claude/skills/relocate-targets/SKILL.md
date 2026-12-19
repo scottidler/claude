@@ -23,7 +23,7 @@ task runners, and CI all follow the symlink and never know the difference.
 
 Reach for this when build artifacts are the disk problem, not stale-artifact
 cleanup. If a disk fills because hot repos rebuild gigabytes of `target/` daily,
-no amount of *sweeping old artifacts* keeps up — the fix is to stop writing build
+no amount of *sweeping old artifacts* keeps up, the fix is to stop writing build
 output to the constrained drive at all. (For reclaiming genuinely stale artifacts
 in place, that's `cargo-sweep`/`sweep-repos`, a complementary tool, not this one.)
 
@@ -37,7 +37,7 @@ GB under `target/debug` and `target/release`, a disk-full scare traced to cargo.
   cross-repo builds. Each repo keeps its *own* `target/`, physically on the
   dedicated drive via its own symlink, so parallel builds run lock-free.
 - **Symlinks, not an env var.** A symlink lives in the filesystem, so the build
-  lands on the dedicated drive no matter who launches it — your shell, a task
+  lands on the dedicated drive no matter who launches it, your shell, a task
   runner, an orchestrator, cron, an IDE. A shell-set `CARGO_TARGET_DIR` only
   applies where it was set and silently regresses to the OS disk the moment a
   tool builds without it.
@@ -91,12 +91,12 @@ it with `--dest` (or edit the default in the script if the drive is permanent).
 ### Safety the script enforces (so you don't have to babysit it)
 
 - **Refuses to run onto an unmounted drive.** If the dedicated drive isn't
-  mounted, writing to it would land on the OS disk under the empty mountpoint —
+  mounted, writing to it would land on the OS disk under the empty mountpoint, which is
   the exact silent regression this skill exists to prevent. It aborts loudly
   (and toasts) instead.
 - **Hardlink-preserving + verified.** cargo `target/` dirs are full of hardlinks;
   a naive copy shatters them and inflates size. Every transport preserves them,
-  and the local tar pipe verifies entry counts before dropping the source — so a
+  and the local tar pipe verifies entry counts before dropping the source, so a
   failed copy never leaves you with a missing `target/`.
 
 ## Choosing the migration transport
@@ -105,7 +105,7 @@ The script auto-selects; you rarely override it. The short version:
 
 - **same filesystem** → `mv` (instant rename, no copy)
 - **local, cross-filesystem** → tar pipe (fastest for many small files,
-  hardlink-safe, no compression — there's no slow link to amortize it against)
+  hardlink-safe, no compression, there's no slow link to amortize it against)
 - **cross-machine** → `rsync -aHX` over ssh (resumable; `-H` is mandatory or it
   shatters hardlinks)
 
@@ -116,7 +116,7 @@ where compression tradeoffs matter.
 
 ## Setting it up to stay fixed (cron)
 
-A one-time relocation isn't enough — newly cloned repos build to the OS disk
+A one-time relocation isn't enough, newly cloned repos build to the OS disk
 until relocated. The durable setup is a daily cron that re-runs the script
 (idempotent, so it only acts on new repos):
 
@@ -132,7 +132,7 @@ the sweep keeps the *dedicated* drive from growing without bound.
 ## New-machine bring-up checklist
 
 1. Mount the dedicated drive with a stable `fstab` entry (`nofail` so a missing
-   drive never blocks boot — but note the symlinks dangle and builds fail loudly
+   drive never blocks boot, but note the symlinks dangle and builds fail loudly
    if it's ever absent, which is the desired loud-not-silent failure).
 2. `relocate-targets --dry-run` to preview, then run it for real.
 3. Install the `~/bin` symlink + daily cron (via manifest).

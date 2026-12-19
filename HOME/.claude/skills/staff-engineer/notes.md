@@ -10,17 +10,17 @@ how the skill is wired.
 
 - **Reads any file on disk**, not just `$PWD`. A live test from `/tmp/setest`
   read `~/.claude/skills/architect/persona.md` in a different tree without any
-  `--include-directories`-style flag. So there is **no cross-repo jail** — the
+  `--include-directories`-style flag. So there is **no cross-repo jail**, the
   reviewer verifies referenced repos by absolute path directly.
 - **Runs real read-only shell**: `rg`, `git log`/`git blame`/`git show`, `sed`,
   `find`, `wc`, etc., executed in a sandbox that blocks writes and network. So
   the Architect's "ripgrep not available" and "run_shell_command not found"
-  failure modes **do not exist** here — codex actually executes `rg`/`git`.
+  failure modes **do not exist** here, codex actually executes `rg`/`git`.
 - **Cannot write anything**: no file edits, no file creation, no commands that
   mutate state. This is by design and correct for a reviewer. The practical
   limit: codex cannot run tests/builds that need to write (compile artifacts,
   temp files). It audits by reading and searching, not by running the suite.
-- **Network is blocked** in read-only sandbox — no fetching remote refs, no
+- **Network is blocked** in read-only sandbox, no fetching remote refs, no
   package installs. Everything is local-only.
 
 ## How the skill is wired
@@ -81,7 +81,7 @@ Codex-specific, and deliberately NOT retried by the script:
   is slower and rarely changes the verdict for a review pass.
 - **It can still be wrong.** Read-only shell makes "X is missing / zero
   instances" far more trustworthy than the Architect's equivalent, but it is not
-  infallible — spot-check any surprising negative against HEAD before acting on
+  infallible: spot-check any surprising negative against HEAD before acting on
   it, same discipline as always.
 - **Reasoning trace is hidden by default.** On success you see only the final
   message. If you need to see exactly which commands the reviewer ran, resume

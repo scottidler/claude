@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-discover.py — walk a subcommand-style CLI's --help tree, collect every leaf
+discover.py: walk a subcommand-style CLI's --help tree, collect every leaf
 method token, and classify each as readonly / mutating / ambiguous.
 
 Emits candidate `permissions.allow` rules for the readonly (and, if asked,
@@ -204,7 +204,7 @@ def main():
     print(f"\n=== candidate allow rules ({len(rules)}) ===")
     print("\n".join(rules))
     if amb and not args.include_ambiguous:
-        print(f"\n# {len(amb)} ambiguous token(s) NOT included above — review with the user,")
+        print(f"\n# {len(amb)} ambiguous token(s) NOT included above, review with the user,")
         print(f"# then re-run with --include-ambiguous to fold in the approved ones.")
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pull Claude Enterprise Analytics API usage/cost data to JSON or CSV.
 
-Stdlib only — no venv or pip install needed. Run with `python3` or `uv run`.
+Stdlib only, no venv or pip install needed. Run with `python3` or `uv run`.
 """
 import argparse
 import csv
@@ -44,7 +44,7 @@ def parse_args():
         choices=sorted(ENDPOINTS) + ["all"],
         default="user-usage",
         help=(
-            "Which analytics report to pull (default: user-usage — per-user "
+            "Which analytics report to pull (default: user-usage, per-user "
             "token usage). 'all' pulls every report into one JSON object keyed "
             "by report name (json only; each report has a different row shape)."
         ),
