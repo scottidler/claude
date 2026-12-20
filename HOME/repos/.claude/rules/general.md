@@ -87,7 +87,7 @@ load: always
 ## CI
 
 - Use `otto ci` for full CI pipeline
-- `whitespace -r` in every lint task across all project types
+- `whitespace -r --check` in every lint task across all project types (bare `whitespace -r` rewrites files and exits 0, so it can never fail lint)
 
 ## Shell: Bash tool runs zsh
 
