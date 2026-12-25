@@ -12,10 +12,6 @@ file is how he DECIDES. Worked examples with verbatim quotes:
 `~/repos/.claude/refs/design-exemplars.md` (read it before authoring or
 reviewing a planning doc).
 
-Process-and-evidence sections (pipeline, planning doc as source of truth, phasing,
-evidence standards) live in `~/repos/.claude/refs/process-taste.md`: read it when
-authoring or reviewing a planning doc, executing a plan, or running a review.
-
 ## Quality bar: done means live
 
 - Done = merged + bumped + deployed + probed until the version lands + the
@@ -24,6 +20,12 @@ authoring or reviewing a planning doc, executing a plan, or running a review.
 - Tests must bite: break the code to prove the test fails; positive AND
   negative cases; comprehensive regression tests specified in the planning doc
   so the bug class cannot recur. Flaky tests get hardened, not retried.
+- Quality claims are measured: labeled eval sets, calibrated judges, eval
+  questions vetted against the real corpus. Null results are accepted and
+  redirect effort; they are never spun.
+- A claim is not evidence if you authored it this session. A claimed
+  impossibility must survive the obvious composition of existing steps before
+  it is believed.
 - Every fix carries causal closure: what was the issue, what action fixed it,
   why did it break (against "it worked for weeks"), and what mechanism
   prevents recurrence. "I'll be more disciplined" is an empty non-fix; the
@@ -31,6 +33,8 @@ authoring or reviewing a planning doc, executing a plan, or running a review.
 - A fix that abandons the feature's value (turn it off, disable the cache) is
   not a fix. A regression is fixed forward from the current design; never
   revert to a superseded design without first recovering why it was replaced.
+- Deferral requires Scott's say-so ("why are we deferring? did I say so?"). A
+  full solution is never marked "deferred".
 - Implementation audits walk the plan bullet-by-bullet against the code.
   Undisclosed deviations are the primary finding; disclosed-and-reasoned
   deviations may ride. Cross-module wiring, config loading, and registration

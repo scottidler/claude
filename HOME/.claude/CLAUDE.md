@@ -63,7 +63,7 @@ Auto-loaded from `~/repos/.claude/rules/`, grouped by purpose.
 
 Conventions (how I write code & config):
 - `general`: naming, files, config, deps, CI, version control (always-on)
-- `taste`: design/review judgment: quality bar, architecture & security instincts (always-on; pipeline, phasing, evidence standards moved to `refs/process-taste.md`; mined from all sessions 2026-05..07)
+- `taste`: design/review judgment: quality bar, architecture & security instincts (always-on; mined from all sessions 2026-05..07)
 - `voice`: outward-facing prose (Slack/email/Jira/Confluence/docs/PRs/marquee) goes out in Scott's voice via `~/Claude/writing/VOICE.md` (on trigger)
 - `python` / `rust` / `js-ts` / `yaml`: language-specific (path-scoped)
 - `fleet-plugins`: the tatari-tv CLI fleet (marquee/persona/clyde/sdv/slack/
@@ -112,10 +112,6 @@ On-demand docs in `~/repos/.claude/refs/`, read when the scenario calls for it.
 ### design-exemplars.md
 - Worked examples of my design/review judgment with verbatim quotes + session provenance
 - Read when: authoring or reviewing a planning doc, running an implementation audit, or making a judgment call `rules/taste.md` doesn't settle
-
-### process-taste.md
-- The pipeline, planning-doc-as-source-of-truth, phasing, and evidence standards (split out of `rules/taste.md`)
-- Read when: authoring or reviewing a planning doc, executing a phased plan, or running a review panel
 
 ### cli.md
 - CLI flag behavior: space-separated multi-value flags (no commas), case-insensitive enum flags, no `--dry-run` on opt-in destructive flags
