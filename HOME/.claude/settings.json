@@ -1093,7 +1093,8 @@
     "docs@tatari-skills": true,
     "acks@soc2-policy-docs": true,
     "bump@tatari-skills": true,
-    "pyright-lsp@claude-plugins-official": true
+    "pyright-lsp@claude-plugins-official": true,
+    "policy@tatari-skills": true
   },
   "extraKnownMarketplaces": {
     "understand-anything": {
