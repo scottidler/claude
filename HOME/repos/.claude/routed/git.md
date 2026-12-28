@@ -29,6 +29,12 @@ load:
 
 - See `general.md`'s "Branch names" section for the slug rule, and "PR titles" for the title rule (no `type(scope):`, ever). `branch-name-guard.sh` denies a slashed `git checkout -b` / `git branch` mechanically; there is nothing left here to compensate for.
 
+## Worktrees: `wt`, never `git worktree add`
+
+- Make a worktree with worktrunk: `wt -C <repo> switch --create <branch> --base origin/main --no-cd` (existing branch: drop `--create` and `--base`). It lands in `<repo>/.wt/<branch>`, per `~/.config/worktrunk/config.toml`.
+- A throwaway checkout of a commit is the one exception: `git worktree add --detach <dir> <commit>`.
+- `worktree-guard.sh` denies every other `git worktree add`.
+
 ## Branches (opposite of tags: delete merged ones freely, no asking)
 
 - Branch safety protects **unmerged work, and nothing else**. Once a branch's
