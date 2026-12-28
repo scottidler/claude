@@ -1,12 +1,12 @@
 ---
 name: e2e
-description: Run loopr v5 end-to-end tests with active monitoring, decoded against the v5 instrumented spans. Use when the user says "e2e", "run e2e", "run bin/e2e", "test rust-version", or asks for an end-to-end run on the v5 repo (`~/repos/scottidler/loopr/v5`). For v3/v4 (`~/repos/scottidler/loopr` or `loopr-v4`), use `/e2e-v3` instead.
+description: Run loopr v5 end-to-end tests with active monitoring, decoded against the v5 instrumented spans. Use when the user says "e2e", "run e2e", "run bin/e2e", "test rust-version", or asks for an end-to-end run on the v5 repo (`~/repos/scottidler/loopr`). For v3/v4 (older branches of the same repo), use `/e2e-v3` instead.
 allowed-tools: Bash, Read, Grep, Glob, Agent
 ---
 
 # Loopr v5 E2E Test Runner with Active Monitoring
 
-Run `bin/e2e` from `~/repos/scottidler/loopr/v5/` against a target and actively monitor the pipeline. Report progress and failures early and often. Read `events.log` against the v5 instrumented spans (added by the 2026-04-24 instrumentation sweep) to diagnose failures without restarting the daemon at `-l debug`.
+Run `bin/e2e` from `~/repos/scottidler/loopr/` against a target and actively monitor the pipeline. Report progress and failures early and often. Read `events.log` against the v5 instrumented spans (added by the 2026-04-24 instrumentation sweep) to diagnose failures without restarting the daemon at `-l debug`.
 
 ## Usage
 
@@ -20,11 +20,11 @@ Run `bin/e2e` from `~/repos/scottidler/loopr/v5/` against a target and actively 
 
 **Requires `ANTHROPIC_API_KEY` in the env**: the run makes real LLM calls. Only `escote-anthropic-api-key` exists in secrets (work persona); decrypt it if the env var is missing.
 
-To list targets manually: `~/repos/scottidler/loopr/v5/bin/e2e ls`.
+To list targets manually: `~/repos/scottidler/loopr/bin/e2e ls`.
 
 ## Available Targets
 
-Defined as `~/repos/scottidler/loopr/v5/bin/e2e-targets/<name>.md` (the PRD passed verbatim as the goal-string to `loopr plan`). Add a new target by writing a sibling `.md` file and adding a `case` arm in `bin/e2e` that scaffolds it.
+Defined as `~/repos/scottidler/loopr/bin/e2e-targets/<name>.md` (the PRD passed verbatim as the goal-string to `loopr plan`). Add a new target by writing a sibling `.md` file and adding a `case` arm in `bin/e2e` that scaffolds it.
 
 Current:
 - `rust-version` (default), adds a `--version` flag to a freshly `cargo init`-ed CLI; the original Stage 9 first-gate target.
@@ -49,7 +49,7 @@ Never `kill -9` a daemon as a first step: `daemon stop` SIGTERMs and escalates t
 
 ```bash
 mkdir -p /tmp/loopr && \
-  ~/repos/scottidler/loopr/v5/bin/e2e --build <TARGET> 2>&1 | tee /tmp/loopr/e2e-output.log
+  ~/repos/scottidler/loopr/bin/e2e --build <TARGET> 2>&1 | tee /tmp/loopr/e2e-output.log
 ```
 
 Use Bash with `run_in_background: true`. Default timeout per target is 900s; override with `--timeout`.
@@ -57,7 +57,7 @@ Use Bash with `run_in_background: true`. Default timeout per target is 900s; ove
 `--build` refreshes the installed binary from this workspace before running: keep it on by default. Drop it ONLY when the user explicitly wants to exercise the already-installed binary:
 
 ```bash
-~/repos/scottidler/loopr/v5/bin/e2e <TARGET>
+~/repos/scottidler/loopr/bin/e2e <TARGET>
 ```
 
 ### 3. Verify the latest symlink before monitoring
@@ -245,13 +245,13 @@ After each poll:
 
 On exit, summarize:
 
-- Exit code: `0` (Tick landed + verify ok), `1` (timeout), `3` (verify failed).
+- Exit code: `0` (Plan complete + verify ok), `1` (Plan did not complete: timeout, stalled or abandoned), `3` (verify failed).
 - Tick landed? If yes, the merge commit hash from `git -C <run> log --oneline main`.
 - Plan / Work / Bundle counts and final statuses.
 - For each Work that did NOT complete: the lifeguard / parser / store error from events.log, with timestamp.
 - Verification result: did `--version` (or the target's verify step) pass?
-- Snapshot file: `<run>/.monitor/results.md`.
-- Optional Claude evaluation: `<run>/.monitor/evaluation.md` (only when `claude` CLI is available and `--skip-eval` was not passed).
+- Snapshot file: `/tmp/loopr/e2e/<target>/monitor/<timestamp>/results.md`.
+- Optional Claude evaluation: `/tmp/loopr/e2e/<target>/monitor/<timestamp>/evaluation.md` (only when `claude` CLI is available and `--skip-eval` was not passed).
 
 When relevant, render a **Hierarchy Document Summary** by reading the per-record summary.md and transcript files under `<run>/.loopr/records/`:
 
@@ -271,8 +271,8 @@ bd-pqrst (Bundle 0), status: integrated
 
 | What | Where |
 |------|-------|
-| E2E script | `~/repos/scottidler/loopr/v5/bin/e2e` |
-| Target PRDs | `~/repos/scottidler/loopr/v5/bin/e2e-targets/*.md` |
+| E2E script | `~/repos/scottidler/loopr/bin/e2e` |
+| Target PRDs | `~/repos/scottidler/loopr/bin/e2e-targets/*.md` |
 | Run dir | `/tmp/loopr/e2e/<target>/<YYYYMMDD-HHMMSS>/` |
 | Latest symlink | `/tmp/loopr/e2e/<target>/latest` |
 | Loopr binary | `~/.cargo/bin/loopr` |
@@ -287,8 +287,8 @@ bd-pqrst (Bundle 0), status: integrated
 | Daemon process-id | `<run>/.loopr/daemon.process-id` |
 | Active session pointer | `<run>/.loopr/active-session` |
 | XDG sessions root | `~/.local/share/loopr/sessions/` |
-| Results snapshot | `<run>/.monitor/results.md` |
-| Claude evaluation | `<run>/.monitor/evaluation.md` |
+| Results snapshot | `/tmp/loopr/e2e/<target>/monitor/<timestamp>/results.md` |
+| Claude evaluation | `/tmp/loopr/e2e/<target>/monitor/<timestamp>/evaluation.md` |
 
 ## Important
 
@@ -304,7 +304,7 @@ bd-pqrst (Bundle 0), status: integrated
 The purpose of `/e2e` is to **gather telemetry** and **report what happened**. It is not a debugging or fix session.
 
 **NEVER:**
-- Edit source files in `~/repos/scottidler/loopr/v5/` or in the run dir.
+- Edit source files in `~/repos/scottidler/loopr/` or in the run dir.
 - Run `cargo install` to apply a fix mid-run.
 - Commit or push changes.
 - Modify any config or script.
