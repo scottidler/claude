@@ -104,6 +104,12 @@ load: always
 - `select:` takes **exact**, comma-separated names (`mcp__server__tool` for MCP), from the session's own deferred-tool list, never memory - not a fuzzy bare query. Harness prompts use this form: memory tools, artifact tool, `EndConversation`.
 - Guidance: fold a known-needed tool like `SendMessage` into an existing `select:` call, not standalone.
 
+## Models
+
+- **NEVER code with Haiku. Sonnet is the floor** for any agent, subagent, role or config that writes, edits or reviews code, in any repo. No exception for cost, or for a plan that says "cheap implementer". (Scott, 2026-12-24)
+- If a setup needs two different models, go up from Sonnet (Sonnet implements, Opus reviews), never down.
+- Scar tissue: loopr `python-api` run, 2026-12-24. A Haiku implementer claimed "All the acceptance criteria are met" in the same reply as the test command, before any output existed, and the Plan stalled.
+
 ## Version Control
 
 - Commit messages: concise, focused on the "why"
