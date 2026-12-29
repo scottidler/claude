@@ -81,7 +81,11 @@ export function stringsOf(value: unknown, path: string[] = []): { path: string; 
     const entries = Array.isArray(value)
         ? value.map((v, i) => [String(i), v] as const)
         : Object.entries(value as Record<string, unknown>)
-    return entries.flatMap(([k, v]) => stringsOf(v, [...path, k]))
+    // One shared path, pushed and popped: copying it per level is quadratic in the nesting depth.
+    return entries.flatMap(([k, v]) => {
+        path.push(k)
+        try { return stringsOf(v, path) } finally { path.pop() }
+    })
 }
 
 /** `edits[].new_string`, joined: `old_string` is what is being removed. Non-string entries are skipped. */
