@@ -994,6 +994,10 @@
           },
           {
             "type": "command",
+            "command": "~/.claude/hooks/hindsight-guard.py"
+          },
+          {
+            "type": "command",
             "command": "~/.claude/hooks/hindsight-retain.sh"
           }
         ]

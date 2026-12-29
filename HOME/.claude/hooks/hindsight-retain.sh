@@ -22,9 +22,13 @@ transcript="$(echo "$input" | python3 -c 'import json,sys; print(json.load(sys.s
 
 # Hard excludes: never retain from these regardless of cwd (comp/perf/HR/PII).
 case "$cwd" in
-  */comp*|*/perf-h1-2026*|*/perf-h2-2025*|*/ai-tools-hire*|*/sadie-resume*)
+  */comp*|*/perf-h[12]-20[0-9][0-9]*|*/ai-tools-hire*|*/sadie-resume*)
     exit 0
     ;;
+esac
+# A perf session that has cd'd into a repo still has the perf project dir here.
+case "$transcript" in
+  *-perf-h[12]-20[0-9][0-9]*) exit 0 ;;
 esac
 
 case "$cwd" in

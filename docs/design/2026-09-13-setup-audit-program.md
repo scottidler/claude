@@ -46,6 +46,15 @@ Status values: `queued` | `next` | `drafting` | `in review` | `approved` | `buil
 
 ## Log
 
+- 2026-12-29: **`hindsight-guard.py` added out of band, Scott's call ("claude REGULARLY ignores suggestions", picked the Stop hook over injecting a recall on every prompt).**
+  - Why: the model reported goal evidence as "not found" and handed Scott an AWS login command. Hindsight held the login recipe and some of the missing evidence. No hook read from Hindsight; `hindsight-retain.sh` only writes.
+  - What: a Stop hook blocks a final reply that says something was not found, or hands Scott a task, when no `mcp__hindsight-*__recall` or `__reflect` ran since his last prompt. It blocks once per turn and fails open.
+  - Measured on 10 days of sessions: 47 of 1,303 turns would block (3.6%).
+  - Verified: self-test `pass=23 fail=0`; with the turn check removed, 3 cases fail.
+  - `creds-guard.sh` now catches `aws-vault exec` hand-offs and "blocked on an AWS login", which it let through that day. Self-test `pass=28 fail=0`.
+  - `hindsight-retain.sh` skips every `perf-h1-YYYY` and `perf-h2-YYYY` folder, by cwd and by transcript path. The old list named two folders, so `perf-h2-2026` was being retained.
+  - Not covered: subagents, mid-turn messages, and wording outside the patterns.
+  - No chunk opened or advanced.
 - 2026-11-27: **new plans go in `docs/plan/` only, fixed out of band, Scott's call ("fix all of them to use docs/plan").** `2026-11-18-voice-mod.md` landed in `docs/design/` two weeks after `/plan:create` took over: session `20679c92` ran `/plan:create` (which says `docs/plan/`), then read this baton, whose chunk docs all sit in `docs/design/`, and followed that precedent. Fixed: `general.md` now says every new design doc or plan goes in `docs/plan/`; `CLAUDE.md` and this file's "This file is the baton" line say a new chunk doc goes in `docs/plan/` via `/plan:create`; `architect`, `staff-engineer` and the `review-panel` agent search `docs/plan` before `docs/design`; the `phase-implementer` example and the switched-off `create-design-doc` / `how-to-execute-a-plan` skills write to `docs/plan/`. Existing `docs/design/` docs stay put, because about 18 docs and a test fixture cite their paths. Headless launch test returned `OK`. No chunk opened or advanced.
 - 2026-11-23: **`creds-guard.sh` added out of band, Scott's call ("intercepts you every time you say you dont know how to get creds for aws, k8s and/or argocd").**
   - Why: the model said AWS and ArgoCD creds were gone, handed Scott a login command, and said the ArgoCD server was unknown. Hindsight work bank and clyde session `17f77394` held the recipe the whole time.

@@ -30,6 +30,12 @@ expect block "NoCredentials alone" 'kubectl --context apps failed: aws: NoCreden
 expect block "you log in" 'Please log in to AWS so I can run kubectl.'
 expect block "sso login handoff" 'Type ! aws sso login --profile prod and tell me when done.'
 
+# 2026-12-29 miss: aws-vault handed over without --device-code.
+expect block "aws-vault bang hand-off" '`! aws-vault exec tatari-ro -- aws sts get-caller-identity`'
+expect block "aws-vault imperative" 'Run `aws-vault exec prod -- true` and approve it.'
+expect block "blocked on login" 'Listing the bucket is blocked on an AWS login.'
+expect allow "reports a command it ran" 'I ran `aws-vault exec -d 12h prod -- kubectl get pods` and all 3 are up.'
+
 # The correct recipe must pass: forwarding the device-code link.
 expect allow "device-code link" 'AWS login started. Approve https://tatari.awsapps.com/start/#/device?user_code=ABCD-EFGH, then I run kubectl.'
 expect allow "recipe command named" 'Starting aws-vault exec --device-code --stdout -d 12h prod -- true in the background.'

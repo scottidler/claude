@@ -19,7 +19,8 @@
 #   give-up   "can't/unable/don't know" near credentials or login, credentials
 #             or a token or a session "expired/invalid/missing", NoCredentials,
 #             or a hand-off to Scott: `aws login`, `aws sso login`,
-#             `argocd login`, "you log in", "you need to log in"
+#             `argocd login`, `! aws-vault exec`, "blocked on an AWS login",
+#             "you log in", "you need to log in"
 # STANDS DOWN when the text carries the correct recipe, because forwarding the
 # device-code link is exactly the right behavior: `user_code`, `--device-code`,
 # or `tatari.awsapps.com/start`. Also stands down when the text names
@@ -53,6 +54,11 @@ GIVEUP="(\bNoCredentials\b|\bUnable to locate credentials"
 GIVEUP="$GIVEUP|\b(can'?t|cannot|couldn'?t|unable to|do(n'?t| not) know|not able to|no way to)\b[^.]{0,80}\b$CREDWORD"
 GIVEUP="$GIVEUP|\b(credentials?|creds|tokens?|sessions?|login|log in)\b[^.]{0,40}\b(expired|invalid|missing|not (found|available))\b"
 GIVEUP="$GIVEUP|(\b(run|type|use)\b|!|\`)[ \`!]*\b(aws (sso )?login|argocd login)\b"
+# aws-vault hand-offs, 2026-12-29: only a `! ` prefix or an imperative counts, so
+# "I ran `aws-vault exec ...`" still passes.
+GIVEUP="$GIVEUP|![ ]*(mise exec -- )?aws-vault (exec|login)\b"
+GIVEUP="$GIVEUP|(^|[.:;,] +|\b(then|please|you|to) )(run|type)\b[ :\`!]*(mise exec -- )?aws-vault (exec|login)\b"
+GIVEUP="$GIVEUP|\bblocked (on|by)\b[^.]{0,40}\b(log ?in|credentials?|creds)\b"
 GIVEUP="$GIVEUP|\byou (need to |have to |must )?log ?in\b|\blog ?in (to|with|via) (aws|argocd|sso|the cluster)\b)"
 RECIPE='(user_code|device.code|tatari\.awsapps\.com/start)'
 # A reply that names this hook is discussing it, not giving up on credentials.
