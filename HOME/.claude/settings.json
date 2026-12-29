@@ -986,7 +986,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/prose.sh"
+            "command": "~/.claude/hooks/prose.sh",
+            "asyncRewake": true,
+            "rewakeSummary": "Prevented a rule-breaking reply"
           },
           {
             "type": "command",

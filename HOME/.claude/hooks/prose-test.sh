@@ -118,13 +118,18 @@ jev_env() {  # jev_env <url> [VAR=val...]: Jev on against a canned answer
 pass=0; fail=0
 run() {  # run <expect block|allow> <label> <payload-json>
   local expect="$1" label="$2" payload="$3" out decision
-  out=$(printf '%s' "$payload" | env "PROSE_LOG=$LOG" "${HOOK_ENV[@]}" bash "$HOOK" 2>/dev/null)
-  decision=$(printf '%s' "$out" | jq -r '.decision // "allow"' 2>/dev/null)
+  local rc=0
+  out=$(printf '%s' "$payload" | env "PROSE_LOG=$LOG" "${HOOK_ENV[@]}" bash "$HOOK" 2>"$ROOT/stderr") || rc=$?
+  case "$rc" in
+    0) decision=allow ;;
+    2) decision=block; out=$(cat "$ROOT/stderr") ;;
+    *) decision="exit-$rc" ;;
+  esac
   if [ "$decision" = "$expect" ]; then
     pass=$((pass+1)); printf 'PASS  [%s] %s\n' "$expect" "$label"
   else
     fail=$((fail+1)); printf 'FAIL  [want %s got %s] %s\n      -> %s\n' \
-      "$expect" "$decision" "$label" "$(printf '%s' "$out" | jq -r '.reason // .' 2>/dev/null | head -c 200)"
+      "$expect" "$decision" "$label" "$(printf '%s' "$out" | head -c 200)"
   fi
 }
 

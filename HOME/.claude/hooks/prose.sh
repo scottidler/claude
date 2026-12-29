@@ -8,8 +8,9 @@
 #
 # WIRING: registered on Stop and SubagentStop in ~/.claude/settings.json. The
 # harness pipes the stop payload to stdin when a turn ends; this script prints
-# {} to let the turn end, or {"decision":"block","reason":...} to send the model
-# back with the reason verbatim. The harness caps consecutive blocks at 8
+# {} to let the turn end, or exits 2 with the reason on stderr to send the model
+# back with it verbatim. The Stop entry is asyncRewake; SubagentStop is not, or
+# the subagent would finish before the block landed. The harness caps consecutive blocks at 8
 # (CLAUDE_CODE_STOP_HOOK_BLOCK_CAP), so a hook bug cannot wedge a session.
 #
 # CLI (run manually, no stdin needed):
@@ -125,7 +126,10 @@ PROSE_LOG="${PROSE_LOG:-${XDG_STATE_HOME:-$HOME/.local/state}/prose/decisions.js
 TAIL_CAP=4000000
 
 pass()  { echo '{}'; exit 0; }
-block() { jq -n --arg r "$1" '{decision:"block",reason:$r}'; exit 0; }
+# Exit 2 with the reason on stderr, not {"decision":"block"}: settings.json runs
+# the Stop entry with asyncRewake, which wakes the model on exit 2 only, and its
+# rewakeSummary replaces the harness's "Stop hook reported a problem" label.
+block() { printf '%s\n' "$1" >&2; exit 2; }
 note()  { printf 'prose.sh: %s\n' "$1" >&2; }
 
 # Truncate through jq, which slices by codepoint. Bash substring and `cut -c`
