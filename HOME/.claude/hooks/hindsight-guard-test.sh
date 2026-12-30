@@ -23,11 +23,10 @@ printf '%s\n' "$human" "$recall" "$result" "$notice" >"$TMP/notified"
 
 # expect <block|allow> <label> <transcript> <final text> [stop_hook_active]
 expect() {
-  local want="$1" label="$2" transcript="$3" text="$4" active="${5:-false}" out got
+  local want="$1" label="$2" transcript="$3" text="$4" active="${5:-false}" out got rc
   out=$(jq -nc --arg t "$text" --arg p "$TMP/$transcript" --argjson a "$active" \
-    '{last_assistant_message:$t,transcript_path:$p,stop_hook_active:$a}' | python3 "$HOOK")
-  got=allow
-  [[ "$out" == *'"decision": "block"'* ]] && got=block
+    '{last_assistant_message:$t,transcript_path:$p,stop_hook_active:$a}' | python3 "$HOOK" 2>/dev/null) && rc=0 || rc=$?
+  case "$rc" in 0) got=allow ;; 2) got=block ;; *) got="exit-$rc" ;; esac
   if [ "$got" = "$want" ]; then pass=$((pass + 1)); else
     fail=$((fail + 1)); echo "FAIL [$label]: want $want, got $got"; fi
 }

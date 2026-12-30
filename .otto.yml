@@ -66,6 +66,8 @@ tasks:
       bash bin/prose-report-test.sh
       echo "=== bin/emdash-lint-test.sh ==="
       bash bin/emdash-lint-test.sh
+      echo "=== bin/session-purge-test.sh ==="
+      bash bin/session-purge-test.sh
       # Two runners, partitioned by suffix: bun's *.spec.ts under hooks/, and the
       # engine kit's *.test.ts under tests/ (the kit refuses bun:test imports).
       echo "=== bun test (rails/spec) ==="

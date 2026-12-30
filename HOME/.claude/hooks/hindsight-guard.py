@@ -10,7 +10,8 @@ suggestions. and claude REGULARLY ignores suggestions".
 
 WIRING: registered on Stop in ~/.claude/settings.json. The harness pipes the
 stop payload to stdin. Prints {} to let the turn end, or
-{"decision":"block","reason":...} to send the model back.
+exits 2 with the reason on stderr to send the model back (the contract
+stop-lib.sh documents for the bash guards).
 
 FIRES when BOTH hold:
   1. the final text, outside fenced code, quoted lines and double quotes, carries a claim
@@ -139,7 +140,10 @@ def main():
         verdict = decide(json.load(sys.stdin))
     except Exception:  # fail open: a guard bug must never trap a session
         verdict = {}
-    print(json.dumps(verdict))
+    if verdict.get("decision") == "block":
+        print(verdict["reason"], file=sys.stderr)
+        sys.exit(2)
+    print("{}")
 
 
 if __name__ == "__main__":

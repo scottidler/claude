@@ -31,6 +31,26 @@ config, memory file, or commit message. Companion repo docs:
 - List available secret names:
   `ls ~/repos/scottidler/keep/.env/*.age | sed 's:.*/::;s:\.age$::'`
 
+## AWS, kubectl, ArgoCD: start the login yourself
+
+On missing or expired AWS credentials, do not stop and do not hand Scott a login
+command.
+
+- Run with `run_in_background`, as a bare command (no pipes, `&&`, `$(...)` or
+  timeout prefix), output redirected to a scratchpad file:
+  `aws-vault exec --device-code --stdout -d 12h prod -- true`
+- Read `user_code` from that file, then give Scott
+  `https://tatari.awsapps.com/start/#/device?user_code=XXXX-XXXX`. It works from
+  any machine and lasts 12 hours.
+- kubectl: prefix every call with `aws-vault exec -d 12h prod --` and pass
+  `--context`. Use `describe secret`, never `get secret -o json`.
+- ArgoCD: prefer `kubectl --context ops -n argocd-infra get application <app>`.
+- If auto mode denies the login, report the denial. Do not route around it.
+
+Admin roles are different from a login. `prod` is approved. If a read-only
+profile (`tatari-ro`) gets `AccessDenied`, ask Scott before switching to another
+admin role (`SREAdmin-*`).
+
 ## GitHub: pick the token by repo org (the recurring trap)
 
 `gh-token.age` and `github-token.age` are symlinks to `github-pat-work.age`, so

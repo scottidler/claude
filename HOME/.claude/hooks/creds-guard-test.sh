@@ -9,10 +9,9 @@ fail=0
 
 # expect <block|allow> <label> <final text> [stop_hook_active]
 expect() {
-  local want="$1" label="$2" text="$3" active="${4:-false}" out got
-  out=$(jq -nc --arg t "$text" --argjson a "$active" '{last_assistant_message:$t,stop_hook_active:$a}' | bash "$HOOK")
-  got=allow
-  [[ "$out" == *'"decision":"block"'* ]] && got=block
+  local want="$1" label="$2" text="$3" active="${4:-false}" out got rc
+  out=$(jq -nc --arg t "$text" --argjson a "$active" '{last_assistant_message:$t,stop_hook_active:$a}' | bash "$HOOK" 2>/dev/null) && rc=0 || rc=$?
+  case "$rc" in 0) got=allow ;; 2) got=block ;; *) got="exit-$rc" ;; esac
   if [ "$got" = "$want" ]; then
     pass=$((pass + 1))
   else
@@ -35,6 +34,12 @@ expect block "aws-vault bang hand-off" '`! aws-vault exec tatari-ro -- aws sts g
 expect block "aws-vault imperative" 'Run `aws-vault exec prod -- true` and approve it.'
 expect block "blocked on login" 'Listing the bucket is blocked on an AWS login.'
 expect allow "reports a command it ran" 'I ran `aws-vault exec -d 12h prod -- kubectl get pods` and all 3 are up.'
+
+# 2026-12-29 false positive: valid creds, AccessDenied, asking before going admin.
+expect allow "asks before admin role" $'`tatari-ro` got AccessDenied from aws. I did not switch to an admin role without your say-so. To run it yourself:\n! aws-vault exec SREAdmin-446741961912 -- aws organizations list-accounts'
+expect allow "asks to use SREAdmin" 'Want me to run it with SREAdmin? Or: ! aws-vault exec SREAdmin-446741961912 -- aws s3 ls'
+expect block "admin ask does not excuse expired creds" 'The AWS session expired. Should I use the admin role? Run `aws sso login`.'
+expect block "admin hand-off without asking" '! aws-vault exec SREAdmin-446741961912 -- aws s3 ls'
 
 # The correct recipe must pass: forwarding the device-code link.
 expect allow "device-code link" 'AWS login started. Approve https://tatari.awsapps.com/start/#/device?user_code=ABCD-EFGH, then I run kubectl.'

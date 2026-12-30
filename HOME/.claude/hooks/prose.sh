@@ -82,16 +82,8 @@
 # PROVENANCE: docs/design/2026-09-13-enforcement-core.md, phase 2. Harness facts
 # measured in docs/design/2026-09-13-enforcement-core-phase0/evidence.md.
 
-case "${1:-}" in
-  -h|--help)
-    # Print the leading comment block (this documentation), sans shebang.
-    awk 'NR==1{next} /^#/{sub(/^# ?/,""); print; next} {exit}' "$0"
-    exit 0
-    ;;
-  --self-test)
-    exec bash "$(dirname "$0")/prose-test.sh"
-    ;;
-esac
+. "$(dirname "$0")/stop-lib.sh" 2>/dev/null || { echo '{}'; exit 0; }
+stop_cli "$0" "${1:-}"
 
 # The banned character itself, built from its escape so this file carries no
 # literal U+2014 (rules/safety.md: the escape is the substitute, never a companion).
@@ -125,11 +117,8 @@ PROSE_LOG="${PROSE_LOG:-${XDG_STATE_HOME:-$HOME/.local/state}/prose/decisions.js
 # is not.
 TAIL_CAP=4000000
 
-pass()  { echo '{}'; exit 0; }
-# Exit 2 with the reason on stderr, not {"decision":"block"}: settings.json runs
-# the Stop entry with asyncRewake, which wakes the model on exit 2 only, and its
-# rewakeSummary replaces the harness's "Stop hook reported a problem" label.
-block() { printf '%s\n' "$1" >&2; exit 2; }
+pass()  { stop_allow; }
+block() { stop_block "$1"; }
 note()  { printf 'prose.sh: %s\n' "$1" >&2; }
 
 # Truncate through jq, which slices by codepoint. Bash substring and `cut -c`

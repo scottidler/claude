@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""session-purge: permanently remove one Claude Code session from this machine.
+
+Usage: session-purge [--dry-run] [--yes] [--log-level LEVEL] SESSION_ID
+
+SESSION_ID is a full id or a unique prefix of 8+ characters. Deletion is a hard
+delete (no rkvr bin): the point is that nothing is left on disk. A running
+session is refused. Files that merely mention the id (other sessions'
+transcripts, say) are listed and left alone.
+
+Progress goes to stderr only: a log file would put the purged id back on disk.
+"""
+
+import argparse
+import glob
+import hashlib
+import json
+import logging
+import os
+import re
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+log = logging.getLogger("session-purge")
+
+HOME = Path.home()
+CLAUDE = Path(os.environ.get("CLAUDE_CONFIG_DIR") or HOME / ".claude")
+CLYDE = Path(os.environ.get("XDG_DATA_HOME") or HOME / ".local/share") / "clyde"
+STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state")
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or HOME / ".cache")
+TMP = Path(os.environ.get("TMPDIR") or f"/tmp/claude-{os.getuid()}")
+
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def load(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def resolve(prefix):
+    prefix = prefix.lower()
+    if UUID.fullmatch(prefix):
+        return prefix
+    if len(prefix) < 8:
+        sys.exit("session-purge: give the full id or at least 8 characters")
+    names = [p.name for p in CLAUDE.glob("projects/*/*")] + [p.name for p in CLYDE.glob("staged/*")]
+    found = {m.group() for n in names if n.startswith(prefix) and (m := UUID.match(n))}
+    if len(found) != 1:
+        sys.exit(f"session-purge: {prefix} matches {len(found)} sessions: {' '.join(sorted(found))}")
+    return found.pop()
+
+
+def alive(pid):
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        pass
+    return True
+
+
+def is_live(sid):
+    if os.environ.get("CLAUDE_CODE_SESSION_ID") == sid:
+        return True
+    records = (load(f) for f in CLAUDE.glob("sessions/*.json"))
+    return any(r.get("sessionId") == sid and alive(r.get("pid")) for r in records)
+
+
+def scratch_number(sid):
+    """Claude Code names the short scratchpad dir s/<this> after the session id."""
+    digest = hashlib.sha256(sid.encode()).digest()
+    return str(int.from_bytes(digest[:8], "big") % 10**12).zfill(12)
+
+
+def owned_paths(sid):
+    """Files and directories that belong to this session alone."""
+    paths = set()
+    for root in (CLAUDE, CLYDE, STATE, CACHE, TMP):
+        started, seen = time.monotonic(), 0
+        log.info("scanning %s", root)
+        for top, dirs, files in os.walk(os.path.realpath(root)):
+            log.debug("dir %s", top)
+            seen += len(dirs) + len(files)
+            hits = [d for d in dirs if sid in d]
+            paths.update(Path(top, n) for n in hits + [f for f in files if sid in f])
+            dirs[:] = [d for d in dirs if d not in hits]
+        log.info("scanned %s: %d entries in %.1fs", root, seen, time.monotonic() - started)
+    paths.update(Path(p) for p in glob.glob(f"{os.path.realpath(TMP)}/claude-*/s/{scratch_number(sid)}"))
+    for f in CLAUDE.glob("jobs/*/state.json"):
+        data = load(f)
+        if sid in (data.get("sessionId"), data.get("resumeSessionId")):
+            paths.add(f.parent)
+    for f in CLAUDE.glob("teams/*/config.json"):
+        if load(f).get("leadSessionId") == sid:
+            paths.update([f.parent, CLAUDE / "tasks" / f.parent.name])
+    paths.add(CLAUDE / "tasks" / f"session-{sid[:8]}")
+    for f in CLAUDE.glob("sessions/*.json"):
+        if load(f).get("sessionId") == sid:
+            paths.add(f)
+            paths.update(f.parent.glob(f"{f.stem}.*.key"))
+    return sorted(p for p in paths if os.path.lexists(p))
+
+
+def history_edit(sid):
+    """(lines to keep or None, paste-cache files only this session used)."""
+    path = CLAUDE / "history.jsonl"
+    if not path.is_file():
+        return None, []
+    keep, mine, others = [], set(), set()
+    lines = path.read_bytes().splitlines(keepends=True)
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except ValueError:
+            row = {}
+        hashes = {p.get("contentHash") for p in (row.get("pastedContents") or {}).values()} - {None}
+        if row.get("sessionId") == sid:
+            mine |= hashes
+        else:
+            keep.append(line)
+            others |= hashes
+    pastes = [p for h in sorted(mine - others) if (p := CLAUDE / "paste-cache" / f"{h}.txt").exists()]
+    return (keep if len(keep) != len(lines) else None), pastes
+
+
+def logs_with(sid):
+    """Log files holding the id. grep streams them: they can run to many GB."""
+    candidates = [*CLYDE.glob("logs/*"), *CLAUDE.glob("*.log"), *CLAUDE.glob("security/log.txt*")]
+    files = [p for p in candidates if p.is_file()]
+    if not files:
+        return []
+    log.info("searching %d log files (%d MB)", len(files), sum(p.stat().st_size for p in files) >> 20)
+    out = subprocess.run(["grep", "-laF", "--", sid, *map(str, files)], capture_output=True, text=True)
+    return [Path(line) for line in out.stdout.splitlines()]
+
+
+def rewrite(path, lines):
+    tmp = path.with_name(path.name + ".purge-tmp")
+    with open(tmp, "wb") as f:
+        f.writelines(lines)
+    shutil.copymode(path, tmp)
+    os.replace(tmp, path)
+
+
+def scrub(path, sid):
+    """Drop the lines holding the id, one line in memory at a time."""
+    needle = sid.encode()
+    with open(path, "rb") as f:
+        rewrite(path, (line for line in f if needle not in line))
+
+
+def database_rows(sid, apply):
+    """Count (and with apply, delete) this session's rows in every clyde database."""
+    counts = {}
+    for db in sorted([*CLYDE.glob("*.db"), *CLYDE.glob("*.db.*.bak")]):
+        log.info("%s %s (%d MB)", "purging rows from" if apply else "querying", db, db.stat().st_size >> 20)
+        con = sqlite3.connect(db if apply else f"file:{db}?mode=ro", uri=not apply, timeout=30)
+        try:
+            tables = {r[0] for r in con.execute("select name from sqlite_master where type='table'")}
+            total = 0
+            if apply:
+                con.execute("pragma secure_delete=on")
+            if "sessions" in tables:
+                ids = [r[0] for r in con.execute("select id from sessions where session_id=?", (sid,))]
+                total += len(ids)
+                if apply and ids:
+                    for fts in ("sessions_fts", "sessions_body_fts"):
+                        if fts in tables:
+                            con.executemany(f"delete from {fts} where rowid=?", [(i,) for i in ids])
+                            con.execute(f"insert into {fts}({fts}) values('optimize')")
+                    con.execute("delete from sessions where session_id=?", (sid,))
+            if "events" in tables:
+                total += con.execute("select count(*) from events where session_id=?", (sid,)).fetchone()[0]
+                if apply:
+                    con.execute("delete from events where session_id=?", (sid,))
+            if total:
+                counts[db] = total
+                if apply:
+                    con.commit()
+                    con.execute("vacuum")
+                    con.execute("pragma wal_checkpoint(truncate)")
+        finally:
+            con.close()
+    return counts
+
+
+def mentions(sid):
+    roots = [str(r) for r in (CLAUDE, CLYDE, STATE, HOME / ".claude.json") if r.exists()]
+    out = subprocess.run(["grep", "-rlaF", "--", sid, *roots], capture_output=True, text=True)
+    return out.stdout.splitlines()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("session_id")
+    parser.add_argument("-n", "--dry-run", action="store_true", help="list what would go, change nothing")
+    parser.add_argument("-y", "--yes", action="store_true", help="do not ask for confirmation")
+    parser.add_argument("-l", "--log-level", default="info", type=str.lower, choices=["debug", "info", "warning", "error"])
+    args = parser.parse_args()
+
+    logging.basicConfig(level=args.log_level.upper(), format="%(asctime)s %(levelname)s %(message)s")
+    log.info("resolving %s", args.session_id)
+    sid = resolve(args.session_id)
+    if is_live(sid):
+        sys.exit(f"session-purge: {sid} is running; exit it first")
+
+    paths = owned_paths(sid)
+    log.info("reading history.jsonl")
+    keep, pastes = history_edit(sid)
+    paths += pastes
+    logs = logs_with(sid)
+    rows = database_rows(sid, apply=False)
+    if not (paths or logs or rows or keep is not None):
+        sys.exit(f"session-purge: nothing found for {sid}")
+
+    print(f"session {sid}")
+    for p in paths:
+        print(f"  delete  {p}")
+    for db, n in rows.items():
+        print(f"  rows    {db} ({n})")
+    for p in ([CLAUDE / "history.jsonl"] if keep is not None else []) + logs:
+        print(f"  lines   {p}")
+    if args.dry_run:
+        return
+    if not args.yes and input("Permanently delete? [y/N] ").strip().lower() != "y":
+        sys.exit("session-purge: aborted")
+
+    database_rows(sid, apply=True)
+    if keep is not None:
+        rewrite(CLAUDE / "history.jsonl", keep)
+    for path in logs:
+        log.info("scrubbing %s", path)
+        scrub(path, sid)
+    for p in paths:
+        log.info("deleting %s", p)
+        if p.is_dir() and not p.is_symlink():
+            shutil.rmtree(p)
+        else:
+            p.unlink(missing_ok=True)
+    print("purged")
+
+    log.info("searching for remaining mentions")
+    left = mentions(sid)
+    if left:
+        print(f"\n{len(left)} other files still mention the id (left alone):")
+        for p in left:
+            print(f"  {p}")
+
+
+if __name__ == "__main__":
+    main()

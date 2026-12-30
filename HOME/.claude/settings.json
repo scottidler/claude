@@ -8,7 +8,8 @@
     "CLAUDE_CODE_ENABLE_FUNCTION_HOOKS": "1",
     "TMPDIR": "/tmp/claude-1000",
     "PLAN_STANDARDS": "/home/saidler/repos/.claude/rules/taste.md",
-    "ENABLE_COMMIT_REVIEW": "0"
+    "ENABLE_COMMIT_REVIEW": "0",
+    "CLAUDE_CODE_SHELL": "/usr/bin/bash"
   },
   "attribution": {
     "commit": "",
@@ -992,11 +993,15 @@
           },
           {
             "type": "command",
-            "command": "~/.claude/hooks/creds-guard.sh"
+            "command": "~/.claude/hooks/creds-guard.sh",
+            "asyncRewake": true,
+            "rewakeSummary": "Prevented a credentials give-up"
           },
           {
             "type": "command",
-            "command": "~/.claude/hooks/hindsight-guard.py"
+            "command": "~/.claude/hooks/hindsight-guard.py",
+            "asyncRewake": true,
+            "rewakeSummary": "Prevented an answer without a memory check"
           },
           {
             "type": "command",
@@ -1100,7 +1105,8 @@
     "acks@soc2-policy-docs": true,
     "bump@tatari-skills": true,
     "pyright-lsp@claude-plugins-official": true,
-    "policy@tatari-skills": true
+    "policy@tatari-skills": true,
+    "cc-plugin-plan@builtin": false
   },
   "extraKnownMarketplaces": {
     "understand-anything": {
