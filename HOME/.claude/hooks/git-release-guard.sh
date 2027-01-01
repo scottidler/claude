@@ -169,7 +169,7 @@ bump_branch=$(git -C "$bump_dir" rev-parse --abbrev-ref HEAD 2>/dev/null)
 bump_porcelain=$(git -C "$bump_dir" status --porcelain 2>/dev/null)
 
 # Worktree in effect AT the statement being judged, which is NOT `bump_dir`.
-# `cd_at <n>` is the last `cd` BEFORE statement n, so `git checkout -- f && cd
+# `cd_path <n>` is every `cd` BEFORE statement n, so `git checkout -- f && cd
 # /somewhere-clean` resolves statement 1 to the DIRTY tree the revert actually
 # runs in; `cd_target` would resolve it to the clean one and allow the loss.
 # Measured against the live guard before this: session-clean plus target-dirty
@@ -186,18 +186,31 @@ stmt_cd_unknown=0
 resolve_stmt_tree() {
   [ -n "$stmt_dir" ] && return 0
   local at d="$cwd"
-  at=$(printf '%s' "$cmd" | cd_at "$stmt_idx")
   # A `cd` the hook cannot follow (`cd "$X"`, `cd -`, a target that is not a
   # directory) leaves `d` at the session cwd, which is a guess. The tree gates
   # below have always lived with that guess; the not-a-repo gate cannot, since
   # its whole verdict is "this directory", so it reads this flag and stands down.
+  #
+  # Every cd in the chain is followed, each from where the last one landed:
+  # `cd crates/x && ... && cd ../..` is back at the repo, and reading only the
+  # last of them judged the repo's grandparent. Once one cannot be followed,
+  # relative ones after it cannot be either, until an absolute one.
   stmt_cd_unknown=0
-  case "$at" in
-    "") ;;
-    -) stmt_cd_unknown=1 ;;
-    /*) if [ -d "$at" ]; then d="$at"; else stmt_cd_unknown=1; fi ;;
-    *) if [ -d "$cwd/$at" ]; then d="$cwd/$at"; else stmt_cd_unknown=1; fi ;;
-  esac
+  while IFS= read -r at; do
+    case "$at" in
+      '~') at="$HOME" ;;
+      '~/'*) at="$HOME/${at#??}" ;;
+      '$HOME'|'${HOME}') at="$HOME" ;;
+      '$HOME/'*) at="$HOME/${at#*/}" ;;
+      '${HOME}/'*) at="$HOME/${at#*/}" ;;
+    esac
+    case "$at" in
+      -) stmt_cd_unknown=1 ;;
+      /*) if [ -d "$at" ]; then d="$at"; stmt_cd_unknown=0; else stmt_cd_unknown=1; fi ;;
+      *) if [ "$stmt_cd_unknown" -eq 0 ] && [ -d "$d/$at" ]; then d=$(cd "$d/$at" && pwd); else stmt_cd_unknown=1; fi ;;
+    esac
+  done < <(printf '%s' "$cmd" | cd_path "$stmt_idx")
+  [ "$stmt_cd_unknown" -eq 1 ] && d="$cwd"
   stmt_dir="$d"
   stmt_porcelain=$(git -C "$stmt_dir" status --porcelain 2>/dev/null)
   stmt_untracked=$(printf '%s\n' "$stmt_porcelain" | grep -c '^??')
@@ -298,13 +311,20 @@ is_bump_only_ref() {
 # -C <commit>` put theirs after it.
 #
 # Exempt, because each is legal outside a repo: `git clone`, `git init`, `git
-# help`/`version`/`--version`/`--help`, `git config --global|--system`, `git
-# ls-remote <url>`, `git diff --no-index`, the `git rev-parse` repo probes
-# (`--is-inside-work-tree`, `--is-inside-git-dir`, `--git-dir`), and bump's own
+# help`/`version`/`--version`/`--help`, `git hash-object`, `git config` when it
+# only reads or names its file, `git ls-remote <url>`, `git diff --no-index`,
+# the `git rev-parse` repo probes (`--is-inside-work-tree`,
+# `--is-inside-git-dir`, `--git-dir`), and bump's own
 # help/version. Anything
 # the hook cannot resolve (a `$VAR` or command-substitution directory, a `cd` it
 # cannot follow, a GIT_DIR/GIT_WORK_TREE assignment) stands the gate down,
 # because the verdict is about one specific directory and a guess is not one.
+# A redirect is not an argument: `bump --gates 2>&1` has no directory named 2.
+# The fd digits go only when they stand alone, so `v2>log` keeps its v2.
+strip_redirects() {
+  sed -E 's/(^|[[:space:]])[0-9]+(>>?|<)/\1\2/g; s/&?(>>?|<<?<?)[&|]?[[:space:]]*[^[:space:]]*/ /g'
+}
+
 is_repo_dir() { git -C "$1" rev-parse --git-dir >/dev/null 2>&1; }
 
 # Absolute form of <path> relative to <base>, or nothing when the hook cannot
@@ -336,7 +356,7 @@ not_a_repo_gate() { # not_a_repo_gate <statement> <is_git> <is_bump>
   resolve_stmt_tree
   [ "$stmt_cd_unknown" -eq 1 ] && return 0
 
-  mapfile -t toks < <(printf '%s' "$s" | mask_comment | args)
+  mapfile -t toks < <(printf '%s' "$s" | mask_comment | strip_redirects | args)
   n=${#toks[@]}
 
   # Locate the command word. A leading GIT_DIR=/GIT_WORK_TREE= assignment points
@@ -376,14 +396,14 @@ not_a_repo_gate() { # not_a_repo_gate <statement> <is_git> <is_bump>
       i=$((i + 1))
     done
     case "${sub:-}" in
-      ""|clone|init|help|version) return 0 ;;
+      ""|clone|init|help|version|hash-object) return 0 ;;
     esac
     # A `--help` anywhere is a man page, never a repo read.
     for t in "${toks[@]:$i}"; do [ "$t" = "--help" ] && return 0; done
     case "$sub" in
       config)
         for t in "${toks[@]:$i}"; do
-          case "$t" in --global|--system) return 0 ;; esac
+          case "$t" in --global|--system|--file|--file=*|-f|--get|--get-all|--get-regexp|--list|-l|get|list) return 0 ;; esac
         done ;;
       diff)
         for t in "${toks[@]:$i}"; do [ "$t" = "--no-index" ] && return 0; done ;;
@@ -451,6 +471,49 @@ not_a_repo_gate() { # not_a_repo_gate <statement> <is_git> <is_bump>
     is_repo_dir "$v" || not_a_repo_deny "${v%/.}" bump "$verb"
   done
   return 0
+}
+
+# push_hits_main <masked statement>: does this push update main or master?
+#
+# The refspecs answer that, not the text: `origin HEAD:refs/heads/fix` leaves
+# main alone whatever branch the session sits on, and so does a push whose line
+# merely mentions main. With no refspec the current branch is what moves. A
+# refspec the hook cannot read counts as a hit.
+push_hits_main() {
+  local -a toks refs=()
+  local t i=0 n seen=0 dst
+  mapfile -t toks < <(printf '%s' "$1" | strip_redirects | args)
+  n=${#toks[@]}
+  while [ "$i" -lt "$n" ]; do
+    t="${toks[$i]}"
+    i=$((i + 1))
+    if [ "$seen" -eq 0 ]; then
+      [ "$t" = "push" ] && seen=1
+      continue
+    fi
+    case "$t" in
+      --all|--branches|--mirror) return 0 ;;
+      -o|--push-option|--receive-pack|--exec) i=$((i + 1)) ;;
+      --repo) refs+=("remote"); i=$((i + 1)) ;;
+      --repo=*) refs+=("remote") ;;
+      -*) ;;
+      *) refs+=("$t") ;;
+    esac
+  done
+  resolve_stmt_tree
+  # refs[0] is the remote
+  [ "${#refs[@]}" -le 1 ] && refs=("remote" "HEAD")
+  for t in "${refs[@]:1}"; do
+    case "$t" in *'$'*|*'`'*|*"$MASKCH"*|*'*'*) return 0 ;; esac
+    t="${t#+}"
+    dst="${t##*:}"
+    if [ "$dst" = "HEAD" ] || [ "$dst" = "@" ] || [ -z "$dst" ]; then
+      dst="$stmt_branch"
+      [ "$stmt_cd_unknown" -eq 1 ] && return 0
+    fi
+    case "${dst#refs/heads/}" in main|master) return 0 ;; esac
+  done
+  return 1
 }
 
 check_stmt() {
@@ -595,7 +658,7 @@ check_stmt() {
 
   # ---- Force-push to main/master (git.md "Pushing to main") ----
   if [ "$is_git" -eq 1 ] && printf '%s' "$mu" | grep -Eq '\bgit[[:space:]]+push\b.*(--force|--force-with-lease|[[:space:]]-f\b)'; then
-    if printf '%s' "$mu" | grep -Eqw '(main|master)' || [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+    if push_hits_main "$m"; then
       deny "git.md: never force-push main/master without explicit approval from Scott. Stop and report; let him run it."
     fi
   fi

@@ -502,6 +502,75 @@ unquote() {
   printf '%s' "$t"
 }
 
+# glob_names_environ <token>: could this glob expand to a process's environ?
+glob_names_environ() {
+  local t="$1" last
+  while :; do case "$t" in *[\),\;/]) t="${t%?}" ;; *) break ;; esac; done
+  last="${t##*/}"
+  case "$t" in
+    */proc/*/*) ;;
+    *) case "$last" in env*) ;; *) return 1 ;; esac ;;
+  esac
+  # shellcheck disable=SC2053  # the right side is a pattern on purpose
+  [[ environ == $last ]]
+}
+
+# strip_safe_environ <text>: TEXT without the uses of Python's os.environ that
+# cannot print the whole environment: one variable by name (unless the name
+# looks secret), a membership test, and handing it to a child process. Whatever
+# is left still denies, so a form this does not know is refused. No perl, no
+# stripping.
+strip_safe_environ() {
+  printf '%s' "$1" | perl -0pe '
+    BEGIN {
+      $sec = qr/SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIAL|BEARER|HMAC|SIGNING|PRIVATE|APIKEY|_KEY|_PAT(?![A-Za-z])/i;
+      $q = qr/\\?["\x27]/;
+      $name = qr/(?:$q)?[A-Za-z_][\w.]*(?:$q)?(?:\[$q\w+$q\])?/;
+    }
+    s/\bos\.environ(?:\.(?:get|pop|setdefault)\(|\[)\s*($name)(?=\s*[\]),])/$m = $&; $1 =~ $sec ? $m : "ENV1"/ge;
+    s/$q\w+$q\s+(?:not\s+)?in\s+os\.environ(?![\w.\[])/ENV1/g;
+    s/\bif\s+\w+\s+(?:not\s+)?in\s+os\.environ(?![\w.\[])/ENV1/g;
+    s/\benv=os\.environ(?![\w.\[])/ENV1/g;
+    s/(?<!print\()(?:\bdict\(|\{\*\*)os\.environ,/ENV1/g;
+    s/\bpatch\.dict\(os\.environ\b/ENV1/g;
+  ' 2>/dev/null || printf '%s' "$1"
+}
+
+# drop_environ_pattern <statement>: searching source for the WORD environ reads
+# no environment, so a matcher's pattern comes out. A file operand stays.
+drop_environ_pattern() {
+  local stmt="$1" verb tok seen=0
+  case "$stmt" in *environ*) ;; *) printf '%s' "$stmt"; return ;; esac
+  if verb=$(verb_of "$stmt" $MATCHERS); then
+    while IFS= read -r tok; do
+      if [ "$seen" -eq 0 ]; then
+        case "$tok" in "$verb"|"\\$verb"|*/"$verb") seen=1 ;; esac
+        continue
+      fi
+      [ "${tok:0:1}" = "-" ] && continue
+      case "$tok" in */proc/*) ;; *environ*) stmt=${stmt/"$tok"/PATTERN} ;; esac
+      break
+    done < <(printf '%s' "$stmt" | args)
+  fi
+  printf '%s' "$stmt"
+}
+
+# env_code_verdict <text>: the same question about a program rather than a
+# command line, where `env[key]` is a subscript and a glob is a string. Only the
+# name itself counts, or a /proc glob that reaches it.
+env_code_verdict() {
+  local text="$1" path
+  case "$text" in *environ*|*/proc/*) ;; *) return 1 ;; esac
+  case "$text" in *os.environ*) text=$(strip_safe_environ "$text") ;; esac
+  if printf '%s' "$text" | grep -qE '(^|[^A-Za-z0-9_])environ([^A-Za-z0-9_]|$)'; then
+    printf '%s' "proc-environ"; return 0
+  fi
+  while IFS= read -r path; do
+    case "$path" in *[*?[]*) glob_names_environ "$path" && { printf '%s' "proc-environ"; return 0; } ;; esac
+  done < <(printf '%s' "$text" | grep -oE "/proc/[^[:space:]\"')]+")
+  return 1
+}
+
 # env_read_verdict <statement> -> prints a deny code, or nothing
 #
 # Process environments print every variable WITH its value. 2026-10-05: a debug
@@ -511,7 +580,11 @@ unquote() {
 # (cmdword_is, to confirm ps is the command word) runs only for a candidate.
 #   proc-environ   a token named `environ` or ending in `/environ`, which covers
 #                  `$p/environ` and `cd /proc/N && cat environ`; or a glob that
-#                  starts with `env` or sits in a /proc path (`/proc/1/env*`)
+#                  could EXPAND to environ: `/proc/1/env*`, `/proc/1/*`, `env*`.
+#                  The glob is tested by matching, not by its first letters:
+#                  `environment.d/*`, `/proc/[0-9]*/cwd` and a Python `env[k]`
+#                  can never name the file, and denying them was 73 of 108
+#                  denials between 2026-12-22 and 12-31.
 #   ps-environment ps's BSD `e` option (`ps e`, `ps axe`, `ps eww`). `-e` is
 #                  the unrelated "every process" selector and stays allowed, as
 #                  do option arguments (`-o etime`).
@@ -520,6 +593,7 @@ unquote() {
 env_read_verdict() {
   local -a toks
   local tok seen=0 skip=0
+  case "$1" in *os.environ*) set -- "$(strip_safe_environ "$1")" ;; esac
   # -d '': read the WHOLE statement. A plain `read` stops at the first newline,
   # so `ps \` + newline + `axe` hid the flag on line 2 (security review).
   read -ra toks -d '' <<< "$(unquote "$1")" || true
@@ -529,7 +603,7 @@ env_read_verdict() {
       # An interpreter dumping its own environment: os.environ prints every
       # value the same way (`python3 -c 'import os; print(os.environ)'`).
       *os.environ|*os.environ[!a-zA-Z0-9_]*) printf '%s' "proc-environ"; return 0 ;;
-      */proc*[*?[]*|env*[*?[]*|*/env*[*?[]*) printf '%s' "proc-environ"; return 0 ;;
+      *[*?[]*) glob_names_environ "$tok" && { printf '%s' "proc-environ"; return 0; } ;;
     esac
   done
   for tok in "${toks[@]}"; do
@@ -566,16 +640,48 @@ env_read_deny() {
   esac
 }
 
+# Heredoc bodies, judged by what reads them, and taken out of the pre-pass below.
+# Text for a file, a commit message or a PR body is never run, so it is not
+# judged. A program is judged as a program, a shell script line by line. A file
+# that is written and then named again in the same command counts as run.
+outer="$command"
+bodies=() bodies_use=() bodies_target=()
+case "$command" in
+  *'<<'*)
+    while IFS= read -r -d '' use && IFS= read -r -d '' target && IFS= read -r -d '' body; do
+      [ -n "$body" ] && outer=${outer/"$body"/}
+      bodies_use+=("$use"); bodies_target+=("${target##*/}"); bodies+=("$body")
+    done < <(printf '%s' "$command" | heredoc_uses)
+    for i in "${!bodies[@]}"; do
+      use="${bodies_use[$i]}"
+      target="${bodies_target[$i]}"
+      if [ "$use" = "data" ] && [ -n "$target" ]; then
+        rest=${outer#*"$target"}
+        case "$rest" in *"$target"*) case "$target" in *.sh|*.bash|*.zsh) use=shell ;; *) use=code ;; esac ;; esac
+      fi
+      case "$use" in
+        data) ;;
+        code) env_read_deny "$(env_code_verdict "${bodies[$i]}")" ;;
+        *)
+          while IFS= read -r line; do
+            env_read_deny "$(env_read_verdict "$line")"
+          done <<< "${bodies[$i]//$'\\\n'/ }" ;;
+      esac
+    done ;;
+esac
+
 # Continuation pre-pass. lib.sh's statement splitter does not join
 # backslash-newline (the known limit handed to chunk I), so `ps \` and `axe`
 # arrive as two statements and neither looks like ps's e option. Join the
-# continuations here and judge each resulting line. A heredoc body is not masked
-# on this pass, so prose naming environ inside one denies: that is the fail-closed
-# side of the trade, and the per-statement loop still masks heredocs.
-joined=${command//$'\\\n'/ }
-while IFS= read -r line; do
-  env_read_deny "$(env_read_verdict "$line")"
-done <<< "$joined"
+# continuations here and judge each resulting line. Only then: without one the
+# loop below sees every statement whole, and a line holding several of them
+# read the words after `ps -p 1; echo ...` as ps options.
+case "$outer" in
+  *$'\\\n'*)
+    while IFS= read -r line; do
+      env_read_deny "$(env_read_verdict "$line")"
+    done <<< "${outer//$'\\\n'/ }" ;;
+esac
 
 # One masked statement per line, so the matcher's [^\n;|&]* windows cannot
 # straddle two statements and the safe-form anchors below mean "statement start".
@@ -615,7 +721,7 @@ while IFS= read -r -d '' stmt; do
       ;;
   esac
 
-  env_read_deny "$(env_read_verdict "$verbscan")"
+  env_read_deny "$(env_read_verdict "$(drop_environ_pattern "$verbscan")")"
 
   # Resolving the command word costs a subprocess per verb, so it runs only for
   # a statement that could possibly deny. This pattern is a deliberate SUPERSET

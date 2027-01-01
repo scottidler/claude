@@ -346,6 +346,28 @@ case_cdat 'the cd in effect at the second statement' "$CDCHAIN" 2 '/a'
 case_cdat 'nothing is in effect at the first statement' "$CDCHAIN" 1 ''
 case_cdat 'the last cd is in effect at the final statement' "$CDCHAIN" 6 '/c'
 
+echo "=== cd_path ==="
+case_cdpath() { # case_cdpath <label> <input> <n> <expected, joined by |>
+  eq "$1" "$4" "$(printf '%s' "$2" | cd_path "$3" | paste -sd'|' -)"
+}
+case_cdpath 'every cd before the statement, in order' "$CDCHAIN" 6 '/a|/b|/c'
+case_cdpath 'a later cd is not in effect yet' "$CDCHAIN" 2 '/a'
+case_cdpath 'a subshell cd ends at its paren' '(cd /a && x) && y' 3 ''
+case_cdpath 'and is in effect inside it' 'cd /z && (cd a && x)' 3 '/z|a'
+case_cdpath 'a substitution starts where its statement does' 'cd /a && y=$(x); cd /b' 4 '/a'
+case_cdpath 'a bare cd goes home, pushd cannot be read' 'cd; pushd x; y' 3 '~|-'
+case_cdpath 'options are not the target' 'cd -P -- "a b"; y' 2 'a b'
+
+echo "=== heredoc_uses ==="
+case_hduse() { # case_hduse <label> <input> <expected use:target>
+  eq "$1" "$3" "$(printf '%s' "$2" | heredoc_uses | tr '\0\n' '\n ' | sed -n '1{h;d};2{H;x;s/\n/:/;p}')"
+}
+case_hduse 'a file being written is data' "$(printf 'cat > a/b.md <<E\nx\nE')" 'data:a/b.md'
+case_hduse 'text for git is data' "$(printf 'git commit -F - <<E\nx\nE')" 'data:'
+case_hduse 'an interpreter reads code' "$(printf 'python3 - <<E\nx\nE')" 'code:'
+case_hduse 'a pipe hands it on' "$(printf 'cat <<E | bash\nx\nE')" 'shell:'
+case_hduse 'an unknown reader is a shell' "$(printf 'frob <<E\nx\nE')" 'shell:'
+
 echo "=== args ==="
 case_args 'a quoted path holding a space stays one argument, quotes dropped' \
   'git checkout -- "src/a b.rs" other.rs' \

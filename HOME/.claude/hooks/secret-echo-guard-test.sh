@@ -185,6 +185,47 @@ run deny  "$(printf 'cat \\\n  /proc/1/environ')"
 run deny  "$(printf 'ps \\\n  axe')"
 run deny  "$(printf 'xargs -0 -n1 \\\n  < /proc/self/environ')"
 
+echo "=== an env word or a /proc glob that cannot name environ is not a read ==="
+run allow 'ls ~/.config/environment.d/*'
+run allow 'for p in /proc/[0-9]*; do readlink $p/cwd; done'
+run allow 'ls -l /proc/[0-9]*/cwd'
+run allow 'python3 -c "print(env[1:])"'
+run allow 'ps -p 1 -o pid; echo "--- agent sockets"'
+run allow "rg -n 'environ' plugins"
+run allow "rg -n 'secret|os\.environ|getenv' -g '*.py' src"
+run deny  'grep -a HOME /proc/1/environ'
+run deny  'cd /proc/1 && grep -a HOME environ'
+run deny  'cat /proc/1/*'
+run deny  'cat /proc/*/env*'
+run deny  'cd /proc/1; cat env*'
+
+echo "=== a heredoc is judged by what reads it ==="
+hd() { printf "%s <<'E'\n%s\nE%s" "$1" "$2" "${3-}"; }
+run allow "$(hd 'cat > notes.md' 'never cat /proc/1/environ, or print(os.environ)')"
+run allow "$(hd 'cat >> src/conf.py' 'print(os.environ)')"
+run allow "$(hd 'git commit -F -' 'Stop reading /proc/1/environ')"
+run allow "$(printf "git commit -m \"\$(cat <<'E'\nStop reading /proc/1/environ\nE\n)\"")"
+run allow "$(hd 'python3 -' 'env = {}; print(env["a"], envs[0])')"
+run allow "$(hd 'python3 -' 'print(os.environ.get("HOME"), os.environ["PATH"])')"
+run allow "$(hd 'python3 -' 'if "GH_TOKEN" in os.environ: print("set")')"
+run allow "$(hd 'python3 -' 'subprocess.run(cmd, env=dict(os.environ, A="1"))')"
+run deny  "$(hd 'python3 -' 'print(os.environ)')"
+run deny  "$(hd 'python3 -' 'for k in os.environ: print(k, os.environ[k])')"
+run deny  "$(hd 'python3 -' 'print(dict(os.environ, A="1"))')"
+run deny  "$(hd 'python3 -' 'print(os.environ["GH_TOKEN"])')"
+run deny  "$(hd 'python3 -' 'print(open("/proc/1/environ").read())')"
+run deny  "$(hd 'python3 -' 'glob.glob("/proc/1/env*")')"
+run deny  "$(hd 'bash' 'cat /proc/1/environ')"
+run deny  "$(hd 'bash' 'cat /proc/1/env*')"
+run deny  "$(hd 'ssh host bash -s' 'ps axe')"
+run deny  "$(hd 'some-new-tool' 'cat /proc/1/environ')"
+run deny  "$(printf "cat <<'E' | bash\ncat /proc/1/environ\nE")"
+run deny  "$(printf "python3 -c \"\$(cat <<'E'\nprint(os.environ)\nE\n)\"")"
+run deny  "$(printf 'cat <<E\n$(cat /proc/1/environ)\nE')"
+run deny  "$(hd 'cat > x.py' 'print(os.environ)' $'\npython3 x.py')"
+run deny  "$(hd 'cat > "$S/x.sh"' 'cat /proc/1/env*' $'\nbash "$S/x.sh"')"
+run deny  "$(hd 'cat > notes.md' 'text' $'\ncat /proc/1/environ')"
+
 
 echo "=== readers that cannot project deny against a credential path ==="
 run deny 'cat /run/user/1000/borg.env'

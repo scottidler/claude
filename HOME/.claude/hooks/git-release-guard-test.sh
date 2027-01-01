@@ -612,6 +612,43 @@ runcwd allow /tmp /tmp 'cd "$X" && git status'           # a cd the hook cannot 
 runcwd allow /tmp /tmp 'echo git status'
 runcwd allow "$N" "$N" 'git status'
 
+echo "=== the directory judged is where the whole cd chain lands ==="
+mkdir -p "$N/sub/deep"
+runcwd allow "$N" "$N" 'cd sub/deep; ls; cd ../..; git status'
+runcwd allow "$N" "$N" 'cd sub && git status && cd .. && git diff'
+runcwd allow "$N" "$N" '(cd /tmp && ls); git status'
+runcwd allow "$N" "$N" 'x=$(git status); cd /tmp'
+runcwd allow "$N" "$N" 'cd "$X"; cd ..; git status'
+runcwd deny  "$N" "$N" 'cd sub; cd /tmp; git status'
+runcwd deny  "$N" "$N" 'cd ..; cd ..; git status'
+runcwd deny  "$D" "$D" "cd $N; cd $D; git reset --hard"
+runcwd allow "$N" "$N" 'bump --gates 2>&1'
+runcwd allow "$N" "$N" 'bump --gates 2>/dev/null | head'
+runcwd allow "$N" "$N" 'bump --gates >out.txt'
+runcwd deny  "$N" "$N" 'bump --gates /tmp 2>&1'
+runcwd allow /tmp /tmp 'git config --file x --list'
+runcwd allow /tmp /tmp 'git config --get core.excludesfile'
+runcwd allow /tmp /tmp 'git hash-object x'
+runcwd deny  /tmp /tmp 'git config user.name x'
+
+echo "=== a force-push is judged by the branch it updates ==="
+run allow main      'git push --force-with-lease=refs/heads/fix:abc origin HEAD:refs/heads/fix'
+run allow main      'git push --force origin feat-real'
+run allow feat-real 'git push --force-with-lease'
+run allow feat-real 'git push --force origin feat-real 2>&1 | grep main'
+run allow feat-real 'git push --force origin main-page-fix'
+run deny  main      'git push --force'
+run deny  main      'git push -f origin'
+run deny  main      'git push --force origin HEAD'
+run deny  feat-real 'git push --force origin main'
+run deny  feat-real 'git push --force origin HEAD:main'
+run deny  feat-real 'git push --force origin feat-real:refs/heads/main'
+run deny  feat-real 'git push --force origin feat-real +main'
+run deny  feat-real 'git push --force --all origin'
+run deny  feat-real 'git push --force --mirror'
+run deny  feat-real 'git push --force origin "$B"'
+run deny  feat-real 'git push -o ci.skip --force origin master'
+
 echo "=== lib.sh word boundaries: substitutions and escapes ==="
 # 74913d8 joined lib.sh tokens at escapes and substitution delimiters. The
 # first seven are pinned: a command inside a substitution is its own statement,

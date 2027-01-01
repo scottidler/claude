@@ -35,6 +35,15 @@
 #                     delimiter), for the one guard whose concern is expansion.
 #                     Every other caller keeps seeing both kinds masked.
 #
+# Two more answer a question about position rather than mask anything:
+#   cd_path <n>       every `cd` in effect at statement n, in order, because
+#                     cd_at returns only the last one and `cd a; cd ..` is not
+#                     `cd ..`. A subshell's cd stops at its paren, and a
+#                     substitution starts where its own statement does.
+#   heredoc_uses      each heredoc's body with what reads it: data, code or
+#                     shell. The one reader that must not treat a file being
+#                     written the same as a script being run.
+#
 # Run directly, or via: lib.sh --self-test
 
 IFS= read -r -d '' _LIB_AWK <<'LIBAWK'
@@ -54,6 +63,10 @@ BEGIN {
   RESERVED = " if then elif else fi do done while until for select case esac time coproc ! "
   WRAPPERS = " command builtin exec sudo env nohup time nice stdbuf timeout xargs "
   OPTVALFLAGS = " -u -n -I -k -s "
+  # heredoc_uses: who reads a heredoc body. A verb on none of these lists is a
+  # shell, the fail-closed answer.
+  HDDATA = " git gh marquee slack jq "
+  HDCODE = " node deno bun ruby perl php uv pypy "
 }
 
 { if (NR > 1) buf = buf RS; buf = buf $0 }
@@ -83,6 +96,10 @@ function scan(s,   n, i, ch, nx, rest, tok, w, j) {
   delete nse
   nsn = 0
   npend = 0
+  delete hop
+  delete hbody
+  delete hquo
+  hdn = 0
   q = 0
   sqcls = "S"
   i = 1
@@ -145,6 +162,10 @@ function scan(s,   n, i, ch, nx, rest, tok, w, j) {
         gsub(/"/, "", w)
         gsub(/'/, "", w)
         pdelim[npend] = w
+        hdn++
+        pid[npend] = hdn
+        hop[hdn] = i
+        hquo[hdn] = pquo[npend]
         for (j = i; j < i + RLENGTH; j++) cls[j] = "."
         i += RLENGTH
         continue
@@ -180,8 +201,9 @@ function eatbodies(s, i, n,   j, line, t, k, isterm, bc) {
     isterm = (t == pdelim[1])
     bc = (isterm || pquo[1]) ? "H" : "h"
     for (k = i; k < j; k++) cls[k] = bc
+    if (!isterm) hbody[pid[1]] = hbody[pid[1]] line "\n"
     if (isterm) {
-      for (k = 1; k < npend; k++) { pdelim[k] = pdelim[k + 1]; pdash[k] = pdash[k + 1]; pquo[k] = pquo[k + 1] }
+      for (k = 1; k < npend; k++) { pid[k] = pid[k + 1]; pdelim[k] = pdelim[k + 1]; pdash[k] = pdash[k + 1]; pquo[k] = pquo[k + 1] }
       npend--
     }
     if (j > n) return j
@@ -486,6 +508,7 @@ function find_dashc(s,   k, w, i) {
     for (i = tb[k + 1]; i <= te[k + 1]; i++) if (cls[i] != "q") dcm[i] = 1
     wn++
     wq[wn] = tokword(s, k + 1)
+    wqp[wn] = tb[k + 1]
   }
 }
 
@@ -511,6 +534,7 @@ function find_eval(s,   k, i, b, e, body) {
     if (body ~ /^[ \t\n]*$/) continue
     wn++
     wq[wn] = body
+    wqp[wn] = b
   }
 }
 
@@ -557,14 +581,21 @@ function emit_piece(s, a, b,   i, c, out, bare) {
   if (out == "" || bare == "") return
   sn++
   st[sn] = out
+  sq[sn] = curq
+  sg[sn] = grp
+  pa[sn] = a
+  pb[sn] = b
+  pipe[sn] = (substr(s, b + 1, 1) == "|" && substr(s, b + 2, 1) != "|")
 }
 
-function split_one(s,   n, i, c, a, k) {
+function split_one(s,   n, i, c, a, k, w0) {
+  grp = ""
+  w0 = wn
   scan(s)
   tokenize(s, 0)
   find_dashc(s)
   find_eval(s)
-  for (k = 1; k <= nsn; k++) { wn++; wq[wn] = substr(s, nsb[k], nse[k] - nsb[k] + 1) }
+  for (k = 1; k <= nsn; k++) { wn++; wq[wn] = substr(s, nsb[k], nse[k] - nsb[k] + 1); wqp[wn] = nsb[k] }
   n = length(s)
   a = 1
   i = 1
@@ -578,6 +609,8 @@ function split_one(s,   n, i, c, a, k) {
         continue
       }
       emit_piece(s, a, i - 1)
+      if (c == "(") { gn++; grp = grp "/" gn }
+      if (c == ")") sub(/\/[0-9]+$/, "", grp)
       a = i + 1
       i++
       continue
@@ -585,6 +618,78 @@ function split_one(s,   n, i, c, a, k) {
     i++
   }
   emit_piece(s, a, n)
+  for (k = w0 + 1; k <= wn; k++) wqs[k] = piece_at(wqp[k])
+  for (k = 1; k <= hdn; k++) {
+    un++
+    us[un] = piece_at(hop[k])
+    ub[un] = hbody[k]
+    uq[un] = hquo[k]
+  }
+}
+
+# The statement of the item being split that holds byte p, or 0.
+function piece_at(p,   k) {
+  for (k = sn; k >= 1 && sq[k] == curq; k--) if (pa[k] <= p && p <= pb[k]) return k
+  return 0
+}
+
+# The directory a statement moves to: "" when it is no cd, "~" for a bare cd,
+# "-" when the new directory cannot be read off the text.
+function cd_word(k,   s, c, w) {
+  s = st[k]
+  scan(s)
+  tokenize(s, 1)
+  c = cmdword_index(s, 1)
+  if (c == 0) return ""
+  w = verbword(tokword(s, c))
+  if (w == "pushd" || w == "popd") return "-"
+  if (w != "cd") return ""
+  for (c++; c <= tn && !tsep[c]; c++) {
+    w = argword(s, c)
+    if (w == "-P" || w == "-L" || w == "-e" || w == "--") continue
+    return w
+  }
+  return "~"
+}
+
+function cds_before(n,   k, t, out) {
+  if (n < 1) return "-\n"
+  out = (sq[n] == 1) ? "" : cds_before(wqs[sq[n]])
+  for (k = 1; k < n; k++) {
+    if (sq[k] != sq[n]) continue
+    if (index(sg[n] "/", sg[k] "/") != 1) continue
+    t = cd_word(k)
+    if (t != "") out = out t "\n"
+  }
+  return out
+}
+
+# What the shell does with text handed to statement k on stdin. UT is set to the
+# file when the text is only written to one.
+function hd_use(k,   s, c, v, i, n) {
+  if (k < 1) return "shell"
+  s = st[k]
+  scan(s)
+  tokenize(s, 1)
+  c = cmdword_index(s, 1)
+  if (c == 0) return "shell"
+  v = verbword(tokword(s, c))
+  if (v == "cat" || v == "tee") {
+    n = length(s)
+    if (v == "cat") for (i = 1; i <= n; i++) {
+      if (cls[i] != "." || substr(s, i, 1) != ">") continue
+      if (substr(s, i + 1, 1) == ">" || substr(s, i + 1, 1) == "|") i++
+      if (substr(s, i + 1, 1) == "&" || substr(s, i + 1, 1) == "(") continue
+      for (c = 1; c <= tn; c++) if (tb[c] > i) { UT = argword(s, c); return "data" }
+    }
+    if (v == "tee") for (c++; c <= tn && !tsep[c]; c++) if (substr(tokword(s, c), 1, 1) != "-") { UT = argword(s, c); break }
+    if (pipe[k]) return hd_use((sq[k + 1] == sq[k]) ? k + 1 : 0)
+    if (sq[k] != 1) return hd_use(wqs[sq[k]])
+    return "data"
+  }
+  if (index(HDDATA, " " v " ") > 0) return "data"
+  if (v ~ /^python/ || index(HDCODE, " " v " ") > 0) return "code"
+  return "shell"
 }
 
 # Statements in emission order: every top-level statement first, then the nested
@@ -593,10 +698,12 @@ function build_stmts(s,   qi) {
   delete st
   delete wq
   sn = 0
+  un = 0
   wn = 1
   wq[1] = s
   qi = 1
   while (qi <= wn) {
+    curq = qi
     split_one(wq[qi])
     qi++
   }
@@ -687,6 +794,22 @@ END {
     if (v != "") printf "%s\n", v
     exit 0
   }
+  if (mode == "cdpath") {
+    build_stmts(buf)
+    printf "%s", cds_before(a1 + 0)
+    exit 0
+  }
+  if (mode == "hduses") {
+    build_stmts(buf)
+    for (k = 1; k <= un; k++) {
+      UT = ""
+      v = hd_use(us[k])
+      # an unquoted body runs its own substitutions, whoever reads it
+      if (!uq[k] && (index(ub[k], "$(") > 0 || index(ub[k], "`") > 0)) v = "shell"
+      printf "%s%c%s%c%s%c", v, 0, UT, 0, ub[k], 0
+    }
+    exit 0
+  }
   if (mode == "stmts") {
     build_stmts(buf)
     for (k = 1; k <= sn; k++) printf "%s%c", st[k], 0
@@ -713,6 +836,8 @@ words()        { _lib_run words; }
 flag_value()   { _lib_run flagvalue "${1-}" "${2-}"; }
 cd_target()    { _lib_run cdtarget; }
 cd_at()        { _lib_run cdat "${1-}"; }
+cd_path()      { _lib_run cdpath "${1-}"; }
+heredoc_uses() { _lib_run hduses; }
 cmdword_is()   { _lib_run cmdword "${1-}"; }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ] && [ "${1:-}" = "--self-test" ]; then
