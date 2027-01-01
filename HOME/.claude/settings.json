@@ -742,12 +742,12 @@
       "/home/saidler/.config"
     ]
   },
-  "model": "fable",
+  "model": "opus",
   "enableAllProjectMcpServers": false,
   "enabledMcpjsonServers": [
     "oracle"
   ],
-  "disableClaudeAiConnectors": true,
+  "disableClaudeAiConnectors": false,
   "skillOverrides": {
     "platform:pod-placement-audit": "off",
     "install-skills": "off",
@@ -830,6 +830,61 @@
     "architect": "off",
     "staff-engineer": "off"
   },
+  "allowedMcpServers": [
+    {
+      "serverName": "marquee"
+    },
+    {
+      "serverName": "clyde"
+    },
+    {
+      "serverName": "oracle"
+    },
+    {
+      "serverName": "slack"
+    },
+    {
+      "serverName": "okta"
+    },
+    {
+      "serverUrl": "https://api.anthropic.com/v1/pages/mcp"
+    },
+    {
+      "serverUrl": "https://classifier.dev/mcp"
+    },
+    {
+      "serverUrl": "https://mcp.mintlify.com"
+    },
+    {
+      "serverUrl": "https://hindsight-api.escote.duckdns.org/mcp/work/"
+    },
+    {
+      "serverUrl": "https://hindsight-api.escote.duckdns.org/mcp/home/"
+    },
+    {
+      "serverUrl": "https://persona-mcp.tatari.tv/mcp"
+    },
+    {
+      "serverUrl": "https://backstage.internal.tatari.dev/api/mcp-actions/v1"
+    },
+    {
+      "serverUrl": "https://atlas-mcp.prod.tatari.dev/mcp"
+    },
+    {
+      "serverUrl": "https://mcp.atlassian.com/v2/mcp"
+    },
+    {
+      "serverUrl": "https://api.vale.sh/mcp"
+    }
+  ],
+  "deniedMcpServers": [
+    {
+      "serverName": "claude.ai Persona MCP"
+    },
+    {
+      "serverName": "claude.ai Tatari: Atlas"
+    }
+  ],
   "hooks": {
     "PreToolUse": [
       {
